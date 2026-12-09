@@ -120,11 +120,12 @@ Todas las tablas principales tienen además las columnas de auditoría
   2. Historial completo de cada práctica con **Hibernate Envers** (`practica_aud`).
   3. Bitácora de operaciones en **MongoDB**, con validación `$jsonSchema`.
 - **Mínimo privilegio**:
-  - MySQL: `00_revocar.sh` quita todo al usuario de la app antes de crear el esquema (si algo falla después, queda sin permisos). `03_permisos.sh` le da CRUD tabla por tabla y solo `SELECT, INSERT` en las tablas de auditoría. Ningún permiso de DDL. **Al crear una tabla nueva hay que agregarla a `03_permisos.sh`.**
+  - MySQL: `00_revocar.sh` quita todo al usuario de la app antes de crear el esquema (si algo falla después, queda sin permisos). `04_permisos.sh` le da CRUD tabla por tabla y solo `SELECT, INSERT` en las tablas de auditoría. Ningún permiso de DDL. **Al crear una tabla nueva hay que agregarla a `04_permisos.sh`.**
   - MySQL: `root` solo entra desde dentro del contenedor (`MYSQL_ROOT_HOST=localhost`).
   - MongoDB: rol propio `bitacoraSoloInsertar` (`find` + `insert` sobre `bitacora_cambios`); la app no puede editar ni borrar la bitácora.
   - Puertos publicados solo en `127.0.0.1`.
 - **Fechas en UTC** en MySQL y MongoDB; la app las convierte a hora de Chile al mostrarlas.
+- **Bases de pruebas separadas**: `03_bd_pruebas.sh` crea `practicas_db_test` con el mismo esquema y datos, y `01_init.js` crea `practicas_auditoria_test`. `mvn test` usa el perfil `test` y trabaja ahí, así las pruebas pueden confirmar transacciones (Envers, bitácora) sin ensuciar los datos de desarrollo. El usuario de la app tiene los mismos permisos mínimos en ambas.
 
 ## Requisitos para el mapeo JPA (fase Spring Boot)
 

@@ -5,7 +5,7 @@
 #  La imagen oficial de MySQL le da ALL PRIVILEGES sobre la base a
 #  MYSQL_USER. Se le quitan antes de crear el esquema para que, si algún
 #  script posterior falla, el usuario quede SIN permisos (falla segura) y
-#  no con permisos de más. Los permisos justos se dan en 03_permisos.sh.
+#  no con permisos de más. Los permisos justos se dan en 04_permisos.sh.
 #
 #  En un GRANT a nivel de base el "_" es un comodín (como en LIKE). La
 #  imagen lo escapa (practicas\_db), así que el REVOKE usa el mismo nombre.

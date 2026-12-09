@@ -85,8 +85,11 @@ CREATE TABLE empresa (
     CONSTRAINT uk_empresa_rut      UNIQUE (rut),
     -- 'c' = distingue mayúsculas: el dígito verificador K se guarda en mayúscula
     CONSTRAINT ck_empresa_rut      CHECK (REGEXP_LIKE(rut, '^[0-9]{7,8}-[0-9K]$', 'c')),
-    CONSTRAINT ck_empresa_telefono CHECK (telefono REGEXP '^\\+?[0-9 ]{8,16}$'),
-    CONSTRAINT ck_empresa_email    CHECK (email IS NULL OR email LIKE '%_@_%._%')
+    -- Teléfono: de 8 a 16 dígitos, con + inicial opcional y un espacio entre dígitos
+    CONSTRAINT ck_empresa_telefono CHECK (telefono REGEXP '^\\+?([0-9] ?){8,16}$'),
+    CONSTRAINT ck_empresa_email    CHECK (email IS NULL OR email LIKE '%_@_%._%'),
+    -- Solo http(s): impide enlaces javascript: que ejecutarían código al hacer clic (XSS)
+    CONSTRAINT ck_empresa_sitio_web CHECK (sitio_web IS NULL OR sitio_web REGEXP '^https?://[^[:space:]]+$')
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
 CREATE INDEX idx_empresa_razon_social ON empresa (razon_social);
@@ -120,7 +123,7 @@ CREATE TABLE persona (
     CONSTRAINT ck_persona_rut_oblig  CHECK (tipo_persona = 'JEFE_DIRECTO' OR rut IS NOT NULL),
     CONSTRAINT ck_persona_rut        CHECK (rut IS NULL OR REGEXP_LIKE(rut, '^[0-9]{7,8}-[0-9K]$', 'c')),
     CONSTRAINT ck_persona_email      CHECK (email LIKE '%_@_%._%'),
-    CONSTRAINT ck_persona_telefono   CHECK (telefono IS NULL OR telefono REGEXP '^\\+?[0-9 ]{8,16}$')
+    CONSTRAINT ck_persona_telefono   CHECK (telefono IS NULL OR telefono REGEXP '^\\+?([0-9] ?){8,16}$')
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
 CREATE INDEX idx_persona_apellidos ON persona (apellido_paterno, apellido_materno);

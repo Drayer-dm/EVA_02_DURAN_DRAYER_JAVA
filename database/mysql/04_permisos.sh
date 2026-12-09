@@ -3,7 +3,7 @@
 #  Paso 2 de permisos: mínimo privilegio, tabla por tabla.
 # ---------------------------------------------------------------------
 #  00_revocar.sh ya dejó al usuario de la aplicación sin permisos. Aquí
-#  se le da solo lo que necesita:
+#  se le da solo lo que necesita, en la base principal y en la de pruebas:
 #    - Tablas de negocio: SELECT, INSERT, UPDATE, DELETE.
 #    - Tablas de auditoría (Envers): solo SELECT e INSERT, para que nadie
 #      pueda alterar ni borrar el historial desde la aplicación.
@@ -23,11 +23,13 @@ tablas_crud="carrera empresa persona estudiante profesor jefe_directo usuario pr
 tablas_auditoria="revision_auditoria practica_aud"
 
 sql=""
-for t in $tablas_crud; do
-	sql+="GRANT SELECT, INSERT, UPDATE, DELETE ON \`${MYSQL_DATABASE}\`.\`${t}\` TO ${usuario_app};"$'\n'
-done
-for t in $tablas_auditoria; do
-	sql+="GRANT SELECT, INSERT ON \`${MYSQL_DATABASE}\`.\`${t}\` TO ${usuario_app};"$'\n'
+for base in "${MYSQL_DATABASE}" "${MYSQL_DATABASE}_test"; do
+	for t in $tablas_crud; do
+		sql+="GRANT SELECT, INSERT, UPDATE, DELETE ON \`${base}\`.\`${t}\` TO ${usuario_app};"$'\n'
+	done
+	for t in $tablas_auditoria; do
+		sql+="GRANT SELECT, INSERT ON \`${base}\`.\`${t}\` TO ${usuario_app};"$'\n'
+	done
 done
 sql+="FLUSH PRIVILEGES;"
 
