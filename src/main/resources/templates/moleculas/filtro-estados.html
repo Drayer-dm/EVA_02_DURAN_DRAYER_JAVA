@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!--/*
+  MOLÉCULA: filtro de prácticas por estado, en píldoras.
+  Parámetros:
+    estados      lista de EstadoPractica (la entrega el controlador)
+    estadoActual estado seleccionado, o null para "Todas"
+    contadores   Map<EstadoPractica, Long> con la cantidad por estado
+    total        cantidad total
+  La opción activa lleva aria-current="page" (lo anuncian los lectores de pantalla).
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="filtro(estados, estadoActual, contadores, total)" class="filtro vidrio-frosted"
+     aria-label="Filtrar prácticas por estado">
+  <a class="filtro__opcion" th:href="@{/practicas}"
+     th:attr="aria-current=${estadoActual == null} ? 'page' : null">
+    Todas <span class="filtro__contador" th:text="${total}">0</span>
+  </a>
+  <a th:each="e : ${estados}" class="filtro__opcion" th:href="@{/practicas(estado=${e})}"
+     th:attr="aria-current=${estadoActual == e} ? 'page' : null">
+    <span th:text="#{${'estado.plural.' + e.name()}}">Planificadas</span>
+    <span class="filtro__contador" th:text="${contadores.get(e) ?: 0}">0</span>
+  </a>
+</nav>
+
+</body>
+</html>

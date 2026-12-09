@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--/*
+  ORGANISMO: tarjeta de una empresa en la lista (vidrio blur: aquí se lee).
+  Parámetro: e  EmpresaResumen (id, razonSocial, rubro, comuna, telefono, cantidadJefes)
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<article th:fragment="tarjeta(e)" class="tarjeta-empresa vidrio-blur" th:attr="aria-labelledby=${'empresa-' + e.id}">
+  <div>
+    <h2 class="tarjeta-empresa__nombre" th:id="${'empresa-' + e.id}" th:text="${e.razonSocial}">Empresa</h2>
+    <p class="tarjeta-empresa__rubro" th:text="${e.rubro != null} ? ${e.rubro} : 'Rubro no informado'">Rubro</p>
+  </div>
+
+  <div class="tarjeta-empresa__datos">
+    <div th:replace="~{moleculas/campos :: dato('Comuna', ${e.comuna})}"></div>
+    <div th:replace="~{moleculas/campos :: dato('Teléfono', ${e.telefono})}"></div>
+    <div th:replace="~{moleculas/campos :: dato('Jefes directos', ${e.cantidadJefes})}"></div>
+  </div>
+
+  <div class="tarjeta-empresa__pie">
+    <a class="boton boton--secundario" th:href="@{/empresas/{id}(id=${e.id})}">
+      <svg th:replace="~{atomos/icono :: icono('ver')}"></svg>
+      <span>Ver detalle</span><span class="solo-lector" th:text="${' de ' + e.razonSocial}"></span>
+    </a>
+  </div>
+</article>
+
+</body>
+</html>

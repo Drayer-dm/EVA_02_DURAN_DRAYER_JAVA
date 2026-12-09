@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA: registrar una empresa.
+  Modelo: empresaForm. Errores de campo junto al campo; regla de negocio (RUT repetido) como alerta.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'empresas', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+
+  <div class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Registrar empresa</h1>
+      <p class="encabezado__descripcion">Los campos sin “(opcional)” son obligatorios.</p>
+    </div>
+  </div>
+
+  <form class="formulario-panel vidrio-blur" th:action="@{/empresas}" th:object="${empresaForm}" method="post"
+        aria-labelledby="titulo-empresa">
+    <h2 id="titulo-empresa" class="formulario-panel__titulo">Datos de la empresa</h2>
+
+    <th:block th:if="${#fields.hasGlobalErrors()}">
+      <th:block th:each="mensaje : ${#fields.globalErrors()}">
+        <div th:replace="~{moleculas/alertas :: alerta('error', ${mensaje})}"></div>
+      </th:block>
+    </th:block>
+
+    <div class="formulario-panel__rejilla">
+      <div th:replace="~{moleculas/campos :: texto('rut', 'RUT', 'text', true, 'Ej.: 76123456-0')}"></div>
+      <div th:replace="~{moleculas/campos :: texto('razonSocial', 'Razón social', 'text', true, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('rubro', 'Rubro', 'text', false, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('telefono', 'Teléfono', 'tel', true, 'Ej.: +56 2 2345 6789')}"></div>
+      <div th:replace="~{moleculas/campos :: texto('direccion', 'Dirección', 'text', true, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('comuna', 'Comuna', 'text', true, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('email', 'Correo electrónico', 'email', false, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('sitioWeb', 'Sitio web', 'url', false, 'Debe comenzar con http:// o https://')}"></div>
+    </div>
+
+    <div class="acciones formulario-panel__acciones">
+      <button class="boton boton--principal" type="submit">
+        <svg th:replace="~{atomos/icono :: icono('exito')}"></svg>
+        <span>Registrar empresa</span>
+      </button>
+      <a class="boton boton--fantasma" th:href="@{/empresas}">Cancelar</a>
+    </div>
+  </form>
+
+</th:block>
+</body>
+</html>

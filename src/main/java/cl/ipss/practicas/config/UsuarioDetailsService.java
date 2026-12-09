@@ -29,6 +29,6 @@ public class UsuarioDetailsService implements UserDetailsService {
 				.orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 		return new UsuarioAutenticado(usuario.getId(), usuario.getPersona().getId(), usuario.getUsername(),
 				usuario.getPasswordHash(), usuario.getRol(), usuario.getPersona().getNombreCompleto(),
-				usuario.isActivo());
+				usuario.getPersona().getNombreCorto(), usuario.isActivo());
 	}
 }

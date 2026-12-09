@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!--/*
+  PLANTILLA: páginas públicas (login). Composición centrada con dos esferas
+  naranjas decorativas detrás del vidrio, para que el desenfoque se note.
+  Parámetros: titulo, contenido.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, contenido)">
+<head>
+  <th:block th:replace="~{plantillas/estilos :: estilos}"></th:block>
+  <title th:text="${titulo} + ' · ' + #{app.nombre}">Prácticas profesionales</title>
+</head>
+<body>
+  <main class="disposicion-publica">
+    <span class="esfera esfera--grande" aria-hidden="true"></span>
+    <span class="esfera esfera--chica" aria-hidden="true"></span>
+    <th:block th:replace="${contenido}"></th:block>
+  </main>
+</body>
+</html>

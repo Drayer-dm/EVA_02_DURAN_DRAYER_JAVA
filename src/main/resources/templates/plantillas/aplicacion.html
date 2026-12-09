@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--/*
+  PLANTILLA: páginas de la aplicación (usuario con sesión iniciada).
+  Barra superior + menú lateral + contenido. Uso desde una página:
+
+    <html th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'practicas', ~{::contenido})}">
+      ... <th:block th:fragment="contenido"> ... </th:block>
+
+  Parámetros: titulo (texto de la pestaña), seccion (opción activa del menú),
+  contenido (fragmento de la página).
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, seccion, contenido)">
+<head>
+  <th:block th:replace="~{plantillas/estilos :: estilos}"></th:block>
+  <title th:text="${titulo} + ' · ' + #{app.nombre}">Prácticas profesionales</title>
+</head>
+<body>
+  <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
+
+  <div class="disposicion">
+    <header th:replace="~{organismos/barra-superior :: barra}"></header>
+    <nav th:replace="~{organismos/menu-lateral :: menu(${seccion})}"></nav>
+
+    <main id="contenido" class="disposicion__contenido" tabindex="-1">
+      <div th:replace="~{moleculas/alertas :: flash}"></div>
+      <th:block th:replace="${contenido}"></th:block>
+    </main>
+  </div>
+</body>
+</html>

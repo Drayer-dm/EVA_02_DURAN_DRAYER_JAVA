@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!--/*
+  ORGANISMO: historial de cambios de una práctica, como línea de tiempo (solo lo ve el profesor).
+  Parámetros:
+    disponible  false si la bitácora (MongoDB) no respondió: se muestra un aviso en vez de la lista
+    entradas    lista de EntradaHistorial (fecha en hora de Chile, usuario, operacion, camposCambiados)
+  Solo se muestran los NOMBRES de los campos que cambiaron, no los valores.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="historial(disponible, entradas)" class="panel-datos vidrio-blur" aria-labelledby="titulo-historial">
+  <h2 id="titulo-historial" class="panel-datos__titulo">Historial de cambios</h2>
+
+  <th:block th:unless="${disponible}">
+    <div th:replace="~{moleculas/alertas :: alerta('info', 'Historial no disponible')}"></div>
+  </th:block>
+
+  <th:block th:if="${disponible}">
+    <p class="panel-datos__vacio" th:if="${entradas.isEmpty()}">Todavía no hay cambios registrados para esta práctica.</p>
+
+    <ol class="linea-tiempo" th:unless="${entradas.isEmpty()}">
+      <li class="linea-tiempo__item" th:each="e : ${entradas}">
+        <span class="linea-tiempo__punto" aria-hidden="true"><svg th:replace="~{atomos/icono :: icono('reloj')}"></svg></span>
+        <div class="linea-tiempo__cuerpo">
+          <p class="linea-tiempo__titulo">
+            <span th:text="${e.operacion}">Actualizada</span>
+            <span class="linea-tiempo__usuario" th:text="'por ' + ${e.usuario}">por patricia.morales</span>
+          </p>
+          <p class="linea-tiempo__fecha" th:text="${e.fecha} + ' (hora de Chile)'">09-12-2026 10:42 (hora de Chile)</p>
+          <p class="linea-tiempo__cambios" th:if="${!e.camposCambiados.isEmpty()}"
+             th:text="'Cambió: ' + ${#strings.listJoin(e.camposCambiados, ', ')}">Cambió: Estado</p>
+        </div>
+      </li>
+    </ol>
+  </th:block>
+</section>
+
+</body>
+</html>

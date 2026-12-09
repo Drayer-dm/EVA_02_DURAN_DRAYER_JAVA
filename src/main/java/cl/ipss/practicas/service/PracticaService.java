@@ -19,6 +19,7 @@ import cl.ipss.practicas.config.UsuarioAutenticado;
 import cl.ipss.practicas.exception.ConflictoEdicionException;
 import cl.ipss.practicas.exception.RecursoNoEncontradoException;
 import cl.ipss.practicas.exception.ReglaNegocioException;
+import cl.ipss.practicas.model.document.BitacoraCambio;
 import cl.ipss.practicas.model.entity.Empresa;
 import cl.ipss.practicas.model.entity.Estudiante;
 import cl.ipss.practicas.model.entity.JefeDirecto;
@@ -31,6 +32,7 @@ import cl.ipss.practicas.repository.EstudianteRepository;
 import cl.ipss.practicas.repository.JefeDirectoRepository;
 import cl.ipss.practicas.repository.PracticaRepository;
 import cl.ipss.practicas.repository.ProfesorRepository;
+import cl.ipss.practicas.repository.mongo.BitacoraCambioRepository;
 import cl.ipss.practicas.service.bitacora.BitacoraPublicador;
 import cl.ipss.practicas.service.dto.PracticaForm;
 
@@ -57,16 +59,18 @@ public class PracticaService {
 	private final JefeDirectoRepository jefes;
 	private final ProfesorRepository profesores;
 	private final BitacoraPublicador bitacora;
+	private final BitacoraCambioRepository historial;
 
 	public PracticaService(PracticaRepository practicas, EstudianteRepository estudiantes,
 			EmpresaRepository empresas, JefeDirectoRepository jefes, ProfesorRepository profesores,
-			BitacoraPublicador bitacora) {
+			BitacoraPublicador bitacora, BitacoraCambioRepository historial) {
 		this.practicas = practicas;
 		this.estudiantes = estudiantes;
 		this.empresas = empresas;
 		this.jefes = jefes;
 		this.profesores = profesores;
 		this.bitacora = bitacora;
+		this.historial = historial;
 	}
 
 	/** Profesor: todas las prácticas. Estudiante: solo las suyas. Filtro de estado opcional. */
@@ -101,6 +105,16 @@ public class PracticaService {
 			throw noEncontrada();
 		}
 		return practica;
+	}
+
+	/**
+	 * Historial de cambios de una práctica (bitácora de MongoDB), del más reciente al más antiguo.
+	 * Solo el profesor: la bitácora trae datos de todos los usuarios que tocaron el registro.
+	 */
+	@Transactional(readOnly = true)
+	@PreAuthorize("hasRole('PROFESOR')")
+	public List<BitacoraCambio> historial(Long id) {
+		return historial.findByEntidadAndEntidadIdOrderByFechaDesc(ENTIDAD, id);
 	}
 
 	@Transactional

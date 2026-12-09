@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!--/*
+  ÁTOMOS: etiquetas pequeñas.
+  - estado(estado): estado de la práctica con color + texto (nunca solo color)
+  - avatar(iniciales): círculo con iniciales del usuario
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<span th:fragment="estado(estado)" class="etiqueta-estado"
+      th:classappend="'etiqueta-estado--' + ${#strings.toLowerCase(estado.name())}"
+      th:text="#{${'estado.' + estado.name()}}">Planificada</span>
+
+<span th:fragment="avatar(iniciales)" class="avatar" aria-hidden="true" th:text="${iniciales}">VS</span>
+
+</body>
+</html>

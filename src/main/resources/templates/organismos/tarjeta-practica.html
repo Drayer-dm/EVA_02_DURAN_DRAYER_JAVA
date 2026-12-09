@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--/*
+  ORGANISMO: tarjeta de una práctica (vidrio blur: aquí se lee).
+  Parámetros:
+    p              la práctica (con estudiante, carrera, empresa, jefe y profesor cargados)
+    verEstudiante  true para mostrar el nombre del estudiante (vista del profesor)
+  Las acciones de editar solo aparecen para el profesor; además el servidor
+  lo vuelve a comprobar (@PreAuthorize), esconder el botón no es la seguridad.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<article th:fragment="tarjeta(p, verEstudiante)" class="tarjeta-practica vidrio-blur"
+         th:attr="aria-labelledby=${'practica-' + p.id}">
+  <div class="tarjeta-practica__cabecera">
+    <span th:replace="~{atomos/etiquetas :: estado(${p.estado})}"></span>
+    <span class="tarjeta-practica__fechas">
+      <svg th:replace="~{atomos/icono :: icono('calendario')}"></svg>
+      <span th:text="${#temporals.format(p.fechaInicio, 'dd MMM yyyy')} + ' – ' + ${#temporals.format(p.fechaTermino, 'dd MMM yyyy')}">03 ago 2026 – 27 nov 2026</span>
+    </span>
+  </div>
+
+  <div>
+    <h2 class="tarjeta-practica__empresa" th:id="${'practica-' + p.id}" th:text="${p.empresa.razonSocial}">Empresa</h2>
+    <p class="tarjeta-practica__estudiante" th:if="${verEstudiante}"
+       th:text="${p.estudiante.nombreCompleto} + ' · ' + ${p.estudiante.carrera.nombre}">Estudiante · Carrera</p>
+  </div>
+
+  <p class="tarjeta-practica__descripcion" th:text="${p.descripcionActividades}">Actividades</p>
+
+  <div class="tarjeta-practica__datos">
+    <div th:replace="~{moleculas/campos :: dato('Jefe directo', ${p.jefeDirecto.nombreCompleto})}"></div>
+    <div th:replace="~{moleculas/campos :: dato('Profesor supervisor', ${p.profesor.nombreCompleto})}"></div>
+  </div>
+
+  <div class="tarjeta-practica__pie">
+    <a class="boton boton--secundario" th:href="@{/practicas/{id}(id=${p.id})}">
+      <svg th:replace="~{atomos/icono :: icono('ver')}"></svg>
+      <span>Ver detalle</span><span class="solo-lector" th:text="${' de la práctica en ' + p.empresa.razonSocial}"></span>
+    </a>
+    <a sec:authorize="hasRole('PROFESOR')" class="boton boton--principal" th:href="@{/practicas/{id}/editar(id=${p.id})}">
+      <svg th:replace="~{atomos/icono :: icono('editar')}"></svg>
+      <span>Editar</span><span class="solo-lector" th:text="${' la práctica en ' + p.empresa.razonSocial}"></span>
+    </a>
+  </div>
+</article>
+
+</body>
+</html>

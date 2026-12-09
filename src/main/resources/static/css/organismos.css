@@ -1,0 +1,477 @@
+/* =====================================================================
+   ORGANISMOS: secciones completas de la interfaz.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   Barra superior (frosted): marca, saludo con rol y salir
+   --------------------------------------------------------------------- */
+.barra-superior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  padding: var(--espacio-2) var(--espacio-2) var(--espacio-2) var(--espacio-5);
+  border-radius: var(--radio-pildora);
+}
+.barra-superior__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto);
+  font-weight: var(--peso-fuerte);
+  text-decoration: none;
+}
+.barra-superior__logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-tinta);
+  color: var(--color-acento-suave);
+}
+.barra-superior__usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+.barra-superior__saludo {
+  display: grid;
+  line-height: 1.25;
+  text-align: right;
+}
+.barra-superior__nombre {
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+.barra-superior__salir {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------
+   Menú lateral (frosted): ícono + texto, nunca solo ícono
+   --------------------------------------------------------------------- */
+.menu-lateral {
+  display: grid;
+  gap: var(--espacio-1);
+  padding: var(--espacio-3);
+  border-radius: var(--radio-panel);
+}
+.menu-lateral__titulo {
+  padding: var(--espacio-2) var(--espacio-3) var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-texto-tenue);
+}
+.menu-lateral__enlace {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 44px;
+  padding: 0 var(--espacio-3);
+  border-radius: var(--radio-control);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  text-decoration: none;
+  transition: background var(--transicion), color var(--transicion);
+}
+.menu-lateral__enlace:hover {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--color-texto);
+}
+.menu-lateral__enlace[aria-current="page"] {
+  background: var(--color-tinta);
+  color: var(--color-blanco);
+}
+.menu-lateral__enlace[aria-current="page"] .icono {
+  color: var(--color-acento-suave);
+}
+
+/* ---------------------------------------------------------------------
+   Rejilla y tarjeta de práctica (blur: aquí se lee)
+   --------------------------------------------------------------------- */
+.rejilla-practicas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--espacio-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tarjeta-practica {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  height: 100%;
+  padding: var(--espacio-5);
+  border-radius: var(--radio-tarjeta);
+  transition: transform var(--transicion), box-shadow var(--transicion);
+}
+.tarjeta-practica:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-flotante);
+}
+.tarjeta-practica__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+.tarjeta-practica__fechas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+.tarjeta-practica__empresa {
+  font-size: var(--texto-lg);
+}
+.tarjeta-practica__estudiante {
+  margin-top: 2px;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+.tarjeta-practica__descripcion {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+.tarjeta-practica__datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3);
+  border-radius: var(--radio-control);
+  background: rgba(255, 255, 255, 0.55);
+}
+.tarjeta-practica__pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  margin-top: auto;
+}
+
+/* ---------------------------------------------------------------------
+   Estado vacío (cuando no hay prácticas)
+   --------------------------------------------------------------------- */
+.estado-vacio {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-12) var(--espacio-6);
+  border-radius: var(--radio-panel);
+  text-align: center;
+}
+.estado-vacio__icono {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-blanco);
+  color: var(--color-acento-texto);
+  box-shadow: var(--sombra-control);
+}
+.estado-vacio__icono .icono {
+  width: 28px;
+  height: 28px;
+}
+.estado-vacio__texto {
+  max-width: 420px;
+  color: var(--color-texto-secundario);
+}
+
+/* ---------------------------------------------------------------------
+   Login: tarjeta de acceso (blur) + tarjeta informativa oscura
+   --------------------------------------------------------------------- */
+.panel-login {
+  display: grid;
+  gap: var(--espacio-6);
+  padding: var(--espacio-8);
+  border-radius: var(--radio-panel);
+}
+.panel-login__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+.panel-login__titulo {
+  font-size: var(--texto-3xl);
+  font-weight: var(--peso-normal);
+  letter-spacing: -0.02em;
+}
+.panel-login__formulario {
+  display: grid;
+  gap: var(--espacio-4);
+}
+.panel-login__pie {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+
+/* Tarjeta oscura (referencia "New in"): explica qué puede hacer cada perfil */
+.tarjeta-oscura {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-8);
+  border-radius: var(--radio-panel);
+  background: rgba(28, 25, 23, 0.92);
+  color: #f5efe8;
+  box-shadow: var(--sombra-flotante);
+}
+.tarjeta-oscura__titulo {
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-normal);
+}
+.tarjeta-oscura__subtitulo {
+  color: #c9bdb2;              /* 9:1 sobre el fondo oscuro */
+}
+.tarjeta-oscura__lista {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+.tarjeta-oscura__lista li {
+  display: flex;
+  gap: var(--espacio-3);
+}
+.tarjeta-oscura__lista .icono {
+  margin-top: 2px;
+  color: var(--color-acento-suave);
+}
+.tarjeta-oscura__lista strong {
+  color: var(--color-blanco);
+  font-weight: var(--peso-medio);
+}
+
+/* Esfera naranja decorativa detrás del login (referencia del sol) */
+.esfera {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd2ad 0%, #ff8a3d 45%, #e8620c 75%);
+  filter: blur(2px);
+  box-shadow: 0 30px 80px rgba(232, 98, 12, 0.35);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------
+   Panel de datos (blur): título + rejilla de "dato". Para detalles y fichas
+   --------------------------------------------------------------------- */
+.panel-datos {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-4);
+  padding: var(--espacio-6);
+  border-radius: var(--radio-tarjeta);
+}
+.panel-datos__titulo {
+  font-size: var(--texto-lg);
+}
+.panel-datos__rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--espacio-4);
+}
+.panel-datos__ancho {
+  grid-column: 1 / -1;
+}
+.panel-datos__vacio {
+  color: var(--color-texto-secundario);
+}
+
+/* ---------------------------------------------------------------------
+   Formulario en panel (blur): rejilla de 2 columnas en escritorio, 1 en celular
+   --------------------------------------------------------------------- */
+.formulario-panel {
+  display: grid;
+  gap: var(--espacio-5);
+  padding: var(--espacio-6);
+  border-radius: var(--radio-tarjeta);
+}
+.formulario-panel__titulo {
+  font-size: var(--texto-lg);
+}
+.formulario-panel__rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--espacio-5);
+}
+.formulario-panel__ancho {
+  grid-column: 1 / -1;
+}
+.formulario-panel__acciones {
+  padding-top: var(--espacio-2);
+}
+@media (max-width: 700px) {
+  .formulario-panel__rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* El espacio de relleno solo sirve para alinear dos columnas */
+  .formulario-panel__vacio {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Línea de tiempo del historial de cambios (dentro de un panel-datos)
+   --------------------------------------------------------------------- */
+.linea-tiempo {
+  display: grid;
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.linea-tiempo__item {
+  position: relative;
+  display: flex;
+  gap: var(--espacio-3);
+}
+/* Hilo vertical que une los puntos (menos en el último) */
+.linea-tiempo__item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 34px;
+  bottom: calc(var(--espacio-4) * -1);
+  width: 2px;
+  background: rgba(120, 85, 55, 0.18);
+}
+.linea-tiempo__punto {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-blanco);
+  color: var(--color-acento-texto);
+  box-shadow: var(--sombra-control);
+}
+.linea-tiempo__punto .icono {
+  width: 16px;
+  height: 16px;
+}
+.linea-tiempo__cuerpo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.linea-tiempo__titulo {
+  font-weight: var(--peso-medio);
+}
+.linea-tiempo__usuario {
+  font-weight: var(--peso-normal);
+  color: var(--color-texto-secundario);
+}
+.linea-tiempo__fecha {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+.linea-tiempo__cambios {
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------
+   Empresas: rejilla y tarjeta (blur). Jefes directos: tarjeta de persona
+   --------------------------------------------------------------------- */
+.rejilla-empresas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--espacio-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tarjeta-empresa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  height: 100%;
+  padding: var(--espacio-5);
+  border-radius: var(--radio-tarjeta);
+  transition: transform var(--transicion), box-shadow var(--transicion);
+}
+.tarjeta-empresa:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-flotante);
+}
+.tarjeta-empresa__nombre {
+  font-size: var(--texto-lg);
+}
+.tarjeta-empresa__rubro {
+  margin-top: 2px;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+.tarjeta-empresa__datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3);
+  border-radius: var(--radio-control);
+  background: rgba(255, 255, 255, 0.55);
+}
+.tarjeta-empresa__pie {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+.lista-personas {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tarjeta-persona {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border-radius: var(--radio-control);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------------------------------------------------------------------
+   Página de error (blur): código, título claro, explicación y botón de salida
+   --------------------------------------------------------------------- */
+.pagina-error {
+  grid-column: 1 / -1;            /* centrada también dentro de la plantilla pública (2 columnas) */
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-4);
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+  padding: var(--espacio-8);
+  border-radius: var(--radio-panel);
+}
+.pagina-error__codigo {
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  color: var(--color-texto-secundario);
+}
+.pagina-error__titulo {
+  font-size: var(--texto-2xl);
+}
+.pagina-error__texto {
+  color: var(--color-texto-secundario);
+}

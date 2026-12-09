@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA DE ERROR 409. Texto fijo: nunca muestra el mensaje de la excepción.
+  La usan el manejador de errores (web/ManejadorErrores) y Spring Boot para los errores fuera de MVC.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/error :: pagina('Conflicto al guardar', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+  <section th:replace="~{organismos/pagina-error :: error('409', 'Alguien más cambió este registro', 'Otra persona modificó la información mientras la tenías abierta, así que no se guardó tu cambio. Vuelve a abrirla para ver los datos actualizados.')}"></section>
+</th:block>
+</body>
+</html>

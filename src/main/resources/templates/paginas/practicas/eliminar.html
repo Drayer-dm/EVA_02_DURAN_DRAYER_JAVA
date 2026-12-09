@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA: confirmación para eliminar una práctica (solo profesor).
+  Es una página y no un cuadro de JavaScript: la política de seguridad no permite scripts en línea.
+  El botón envía la versión que se vio al abrir esta página: si alguien modificó la práctica
+  mientras tanto, el servidor no la borra y avisa.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'practicas', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+
+  <div class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Eliminar práctica</h1>
+      <p class="encabezado__descripcion">Revisa los datos antes de confirmar.</p>
+    </div>
+  </div>
+
+  <section class="panel-datos vidrio-blur" aria-labelledby="titulo-resumen">
+    <h2 id="titulo-resumen" class="panel-datos__titulo">Práctica que se eliminará</h2>
+    <div class="panel-datos__rejilla">
+      <div th:replace="~{moleculas/campos :: dato('Empresa', ${practica.empresa.razonSocial})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Estudiante', ${practica.estudiante.nombreCompleto})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Carrera', ${practica.estudiante.carrera.nombre})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Inicio', ${#temporals.format(practica.fechaInicio, 'dd-MM-yyyy')})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Término', ${#temporals.format(practica.fechaTermino, 'dd-MM-yyyy')})}"></div>
+      <div class="dato">
+        <span class="dato__etiqueta">Estado</span>
+        <span><span th:replace="~{atomos/etiquetas :: estado(${practica.estado})}"></span></span>
+      </div>
+    </div>
+
+    <div th:replace="~{moleculas/alertas :: alerta('error', 'Esta acción no se puede deshacer. El cambio queda anotado en el historial, pero la práctica dejará de aparecer en el sistema.')}"></div>
+
+    <form class="acciones" th:action="@{/practicas/{id}/eliminar(id=${practica.id})}" method="post">
+      <input type="hidden" name="version" th:value="${practica.version}">
+      <button class="boton boton--peligro" type="submit">
+        <svg th:replace="~{atomos/icono :: icono('eliminar')}"></svg>
+        <span>Eliminar definitivamente</span><span class="solo-lector" th:text="${' la práctica en ' + practica.empresa.razonSocial}"></span>
+      </button>
+      <a class="boton boton--secundario" th:href="@{/practicas/{id}(id=${practica.id})}">Cancelar</a>
+    </form>
+  </section>
+
+</th:block>
+</body>
+</html>

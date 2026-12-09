@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!--/*
+  ORGANISMO: estado vacío. Explica qué pasa y qué hacer, en vez de una lista en blanco.
+  Parámetros: titulo, texto, mostrarBoton (true para ofrecer "Registrar práctica")
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="vacio(titulo, texto, mostrarBoton)" class="estado-vacio vidrio-blur">
+  <span class="estado-vacio__icono"><svg th:replace="~{atomos/icono :: icono('practicas')}"></svg></span>
+  <h2 th:text="${titulo}">No hay prácticas</h2>
+  <p class="estado-vacio__texto" th:text="${texto}">Texto de ayuda</p>
+  <a th:if="${mostrarBoton}" class="boton boton--principal" th:href="@{/practicas/nueva}">
+    <svg th:replace="~{atomos/icono :: icono('nueva')}"></svg>
+    <span>Registrar práctica</span>
+  </a>
+</section>
+
+</body>
+</html>

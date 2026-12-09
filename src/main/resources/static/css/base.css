@@ -1,0 +1,112 @@
+/* =====================================================================
+   BASE: reinicio, tipografía, fondo y accesibilidad general.
+   ===================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--fuente);
+  color: var(--color-texto);
+  background: var(--color-fondo-claro);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-size: var(--texto-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fondo cálido con "orbes" difuminados: es lo que el vidrio desenfoca.
+   Fijo, para que el efecto se note al hacer scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 138, 61, 0.55), transparent 30%),
+    radial-gradient(circle at 88% 82%, rgba(255, 160, 90, 0.5), transparent 34%),
+    radial-gradient(circle at 72% 8%, rgba(255, 255, 255, 0.95), transparent 28%),
+    radial-gradient(circle at 30% 92%, rgba(232, 98, 12, 0.22), transparent 30%),
+    linear-gradient(135deg, var(--color-fondo-claro) 0%, var(--color-fondo-medio) 100%);
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  line-height: 1.2;
+  font-weight: var(--peso-fuerte);
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-acento-texto);
+  text-underline-offset: 3px;
+}
+
+img,
+svg {
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Foco siempre visible con teclado (naranja, contraste 3:1 sobre crema) */
+:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* Enlace para saltar directo al contenido (lectores de pantalla y teclado) */
+.saltar-contenido {
+  position: absolute;
+  left: var(--espacio-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--espacio-2) var(--espacio-4);
+  border-radius: var(--radio-pildora);
+  background: var(--color-tinta);
+  color: var(--color-blanco);
+  text-decoration: none;
+}
+.saltar-contenido:focus {
+  top: var(--espacio-4);
+}
+
+/* Texto solo para lectores de pantalla */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

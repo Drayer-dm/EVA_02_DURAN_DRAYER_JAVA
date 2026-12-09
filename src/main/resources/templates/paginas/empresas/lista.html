@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA: lista de empresas (estudiantes y profesores).
+  Modelo: empresas (lista de EmpresaResumen).
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'empresas', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+
+  <div class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Empresas</h1>
+      <p class="encabezado__descripcion">Empresas donde se realizan las prácticas y sus jefes directos.</p>
+    </div>
+    <a class="boton boton--principal" th:href="@{/empresas/nueva}">
+      <svg th:replace="~{atomos/icono :: icono('nueva')}"></svg>
+      <span>Registrar empresa</span>
+    </a>
+  </div>
+
+  <ul th:if="${!empresas.isEmpty()}" class="rejilla-empresas" aria-label="Empresas">
+    <li th:each="e : ${empresas}">
+      <article th:replace="~{organismos/tarjeta-empresa :: tarjeta(${e})}"></article>
+    </li>
+  </ul>
+
+  <th:block th:if="${empresas.isEmpty()}">
+    <section th:replace="~{organismos/estado-vacio :: vacio('Todavía no hay empresas registradas', 'Registra la primera empresa para poder asociarla a una práctica.', false)}"></section>
+  </th:block>
+
+</th:block>
+</body>
+</html>

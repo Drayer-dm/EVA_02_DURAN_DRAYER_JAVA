@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!--/*
+  Hojas de estilo en orden de Atomic Design: tokens > base > átomos >
+  moléculas > organismos > plantillas. Sin estilos en línea (lo exige la CSP).
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:fragment="estilos">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/atomos.css}">
+  <link rel="stylesheet" th:href="@{/css/moleculas.css}">
+  <link rel="stylesheet" th:href="@{/css/organismos.css}">
+  <link rel="stylesheet" th:href="@{/css/plantillas.css}">
+</th:block>
+</head>
+</html>

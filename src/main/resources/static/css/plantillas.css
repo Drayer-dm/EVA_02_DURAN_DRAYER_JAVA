@@ -1,0 +1,144 @@
+/* =====================================================================
+   PLANTILLAS: cómo se ubican los organismos en la página.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   Aplicación: barra arriba, menú a la izquierda, contenido a la derecha
+   --------------------------------------------------------------------- */
+.disposicion {
+  display: grid;
+  grid-template-columns: var(--ancho-menu) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: var(--espacio-6);
+  max-width: calc(var(--ancho-contenido) + var(--ancho-menu) + var(--espacio-6));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--espacio-5);
+}
+.disposicion > .barra-superior {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: var(--espacio-4);
+  z-index: 20;
+}
+.disposicion > .menu-lateral {
+  align-self: start;
+  position: sticky;
+  top: 96px;
+}
+.disposicion__contenido {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-6);
+  min-width: 0;
+  padding-bottom: var(--espacio-10);
+}
+
+/* Pantallas angostas: una columna y el menú pasa abajo como barra de pestañas */
+@media (max-width: 860px) {
+  .disposicion {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--espacio-3);
+    padding-bottom: 96px;
+  }
+  .disposicion > .menu-lateral {
+    position: fixed;
+    top: auto;
+    left: var(--espacio-3);
+    right: var(--espacio-3);
+    bottom: var(--espacio-3);
+    z-index: 30;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: var(--espacio-2);
+    border-radius: var(--radio-pildora);
+  }
+  .menu-lateral__titulo {
+    display: none;
+  }
+  .menu-lateral__enlace {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 54px;
+    padding: var(--espacio-1);
+    border-radius: var(--radio-pildora);
+    font-size: 11px;
+    text-align: center;
+  }
+  .barra-superior__saludo {
+    display: none;
+  }
+  /* El filtro se mantiene en una fila y se desliza de lado (no se parte en bloques) */
+  .filtro {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filtro::-webkit-scrollbar {
+    display: none;
+  }
+  .filtro__opcion {
+    flex: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Pública (login): composición centrada con esfera decorativa
+   --------------------------------------------------------------------- */
+.disposicion-publica {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 380px);
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-6);
+  min-height: 100vh;
+  padding: var(--espacio-6);
+  overflow: hidden;
+}
+.disposicion-publica .esfera--grande {
+  width: 340px;
+  height: 340px;
+  right: calc(50% - 470px);
+  top: calc(50% - 250px);
+}
+.disposicion-publica .esfera--chica {
+  width: 120px;
+  height: 120px;
+  left: calc(50% - 470px);
+  bottom: calc(50% - 300px);
+  opacity: 0.9;
+}
+
+@media (max-width: 900px) {
+  .disposicion-publica {
+    grid-template-columns: minmax(0, 480px);
+    align-content: center;
+  }
+  .disposicion-publica .esfera--grande {
+    right: -80px;
+    top: 40px;
+  }
+  .disposicion-publica .esfera--chica {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Detalle de práctica: paneles en dos columnas; el primero ocupa todo el ancho
+   --------------------------------------------------------------------- */
+.rejilla-detalle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-5);
+}
+.rejilla-detalle > .panel-datos--ancho {
+  grid-column: 1 / -1;
+}
+@media (max-width: 900px) {
+  .rejilla-detalle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

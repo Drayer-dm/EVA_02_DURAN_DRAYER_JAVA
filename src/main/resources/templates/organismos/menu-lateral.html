@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!--/*
+  ORGANISMO: menú principal (vidrio frosted).
+  Cada opción lleva ícono Y texto (los íconos solos no se entienden).
+  Parámetro seccion: 'practicas' | 'nueva' | 'perfil' | 'empresas', marca la opción activa.
+  En pantallas angostas el CSS lo convierte en barra de pestañas inferior.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<nav th:fragment="menu(seccion)" class="menu-lateral vidrio-frosted" aria-label="Menú principal">
+  <p class="menu-lateral__titulo">Menú</p>
+
+  <a class="menu-lateral__enlace" th:href="@{/practicas}"
+     th:attr="aria-current=${seccion == 'practicas'} ? 'page' : null">
+    <svg th:replace="~{atomos/icono :: icono('practicas')}"></svg>
+    <span sec:authorize="hasRole('PROFESOR')">Prácticas</span>
+    <span sec:authorize="hasRole('ESTUDIANTE')">Mis prácticas</span>
+  </a>
+
+  <a class="menu-lateral__enlace" th:href="@{/practicas/nueva}"
+     th:attr="aria-current=${seccion == 'nueva'} ? 'page' : null">
+    <svg th:replace="~{atomos/icono :: icono('nueva')}"></svg>
+    <span>Nueva práctica</span>
+  </a>
+
+  <a sec:authorize="hasRole('ESTUDIANTE')" class="menu-lateral__enlace" th:href="@{/perfil}"
+     th:attr="aria-current=${seccion == 'perfil'} ? 'page' : null">
+    <svg th:replace="~{atomos/icono :: icono('perfil')}"></svg>
+    <span>Mi perfil</span>
+  </a>
+
+  <a class="menu-lateral__enlace" th:href="@{/empresas}"
+     th:attr="aria-current=${seccion == 'empresas'} ? 'page' : null">
+    <svg th:replace="~{atomos/icono :: icono('empresas')}"></svg>
+    <span>Empresas</span>
+  </a>
+</nav>
+
+</body>
+</html>

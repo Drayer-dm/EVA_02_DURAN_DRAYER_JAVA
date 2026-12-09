@@ -1,0 +1,262 @@
+/* =====================================================================
+   ÁTOMOS: las piezas mínimas de la interfaz.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   Vidrio (tres niveles). Se combinan con cualquier contenedor.
+   --------------------------------------------------------------------- */
+.vidrio-clear,
+.vidrio-frosted,
+.vidrio-blur {
+  border: 1px solid var(--vidrio-borde);
+  border-bottom-color: var(--vidrio-borde-inferior);
+  box-shadow: var(--sombra-vidrio);
+}
+
+.vidrio-clear {
+  background: var(--vidrio-clear-fondo);
+  -webkit-backdrop-filter: blur(var(--vidrio-clear-desenfoque));
+  backdrop-filter: blur(var(--vidrio-clear-desenfoque));
+}
+
+/* Frosted: desenfoque medio + textura granulada, como vidrio esmerilado */
+.vidrio-frosted {
+  background: var(--textura-grano), var(--vidrio-frosted-fondo);
+  -webkit-backdrop-filter: blur(var(--vidrio-frosted-desenfoque)) saturate(var(--vidrio-saturacion));
+  backdrop-filter: blur(var(--vidrio-frosted-desenfoque)) saturate(var(--vidrio-saturacion));
+}
+
+/* Blur: el más opaco, para leer cómodo */
+.vidrio-blur {
+  background: var(--vidrio-blur-fondo);
+  -webkit-backdrop-filter: blur(var(--vidrio-blur-desenfoque)) saturate(var(--vidrio-saturacion));
+  backdrop-filter: blur(var(--vidrio-blur-desenfoque)) saturate(var(--vidrio-saturacion));
+}
+
+/* Respaldo sólido: navegador sin desenfoque o usuario que pide menos transparencia */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .vidrio-clear,
+  .vidrio-frosted,
+  .vidrio-blur {
+    background: var(--vidrio-respaldo);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vidrio-clear,
+  .vidrio-frosted,
+  .vidrio-blur {
+    background: var(--vidrio-respaldo);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Íconos (SVG en línea, heredan el color del texto)
+   --------------------------------------------------------------------- */
+.icono {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icono--sm {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------------------------------------------------------------------
+   Botones (forma de píldora)
+   --------------------------------------------------------------------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: 44px;                 /* área táctil mínima */
+  padding: 0 var(--espacio-5);
+  border: 1px solid transparent;
+  border-radius: var(--radio-pildora);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transicion), transform var(--transicion), box-shadow var(--transicion);
+}
+.boton:active {
+  transform: translateY(1px);
+}
+
+/* Principal: negro sólido, como en la referencia (máximo contraste) */
+.boton--principal {
+  background: var(--color-tinta);
+  color: var(--color-blanco);
+  box-shadow: 0 6px 18px rgba(28, 25, 23, 0.25);
+}
+.boton--principal:hover {
+  background: var(--color-tinta-hover);
+}
+
+/* Secundario: píldora de vidrio con texto oscuro */
+.boton--secundario {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(120, 85, 55, 0.18);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-control);
+}
+.boton--secundario:hover {
+  background: var(--color-blanco);
+}
+
+.boton--peligro {
+  background: var(--color-peligro);
+  color: var(--color-blanco);
+}
+.boton--peligro:hover {
+  background: #8f1c13;
+}
+
+/* Fantasma: solo texto, para acciones de menor peso */
+.boton--fantasma {
+  background: transparent;
+  color: var(--color-texto-secundario);
+}
+.boton--fantasma:hover {
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--color-texto);
+}
+
+/* Círculo con flecha al final del botón principal (detalle de la referencia) */
+.boton__circulo {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: calc(var(--espacio-3) * -1);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.boton--bloque {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------------
+   Etiqueta de estado de la práctica (color + texto, nunca solo color)
+   --------------------------------------------------------------------- */
+.etiqueta-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: var(--radio-pildora);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.etiqueta-estado::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.etiqueta-estado--planificada {
+  background: var(--estado-planificada-fondo);
+  color: var(--estado-planificada-texto);
+}
+.etiqueta-estado--planificada::before { background: var(--estado-planificada-punto); }
+.etiqueta-estado--en_curso {
+  background: var(--estado-en-curso-fondo);
+  color: var(--estado-en-curso-texto);
+}
+.etiqueta-estado--en_curso::before { background: var(--estado-en-curso-punto); }
+.etiqueta-estado--finalizada {
+  background: var(--estado-finalizada-fondo);
+  color: var(--estado-finalizada-texto);
+}
+.etiqueta-estado--finalizada::before { background: var(--estado-finalizada-punto); }
+.etiqueta-estado--cancelada {
+  background: var(--estado-cancelada-fondo);
+  color: var(--estado-cancelada-texto);
+}
+.etiqueta-estado--cancelada::before { background: var(--estado-cancelada-punto); }
+
+/* Chip neutro (por ejemplo, el rol del usuario) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radio-pildora);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(120, 85, 55, 0.14);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+}
+
+/* ---------------------------------------------------------------------
+   Controles de formulario
+   --------------------------------------------------------------------- */
+.entrada {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid rgba(120, 85, 55, 0.2);
+  border-radius: var(--radio-control);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-control);
+  transition: border-color var(--transicion), box-shadow var(--transicion), background var(--transicion);
+}
+.entrada::placeholder {
+  color: var(--color-texto-tenue);
+}
+.entrada:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+.entrada:focus {
+  outline: none;
+  border-color: var(--color-acento);
+  background: var(--color-blanco);
+  box-shadow: 0 0 0 4px rgba(232, 98, 12, 0.18);
+}
+.entrada[aria-invalid="true"] {
+  border-color: var(--color-peligro);
+}
+textarea.entrada {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.5;
+}
+select.entrada {
+  appearance: none;
+  padding-right: var(--espacio-10);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b5048' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+
+/* ---------------------------------------------------------------------
+   Avatar con iniciales
+   --------------------------------------------------------------------- */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-acento-suave), var(--color-acento));
+  color: var(--color-tinta);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-fuerte);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}

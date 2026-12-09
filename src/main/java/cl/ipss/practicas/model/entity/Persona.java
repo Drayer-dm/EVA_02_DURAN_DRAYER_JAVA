@@ -74,6 +74,14 @@ public abstract class Persona extends EntidadAuditable {
 		return !requiereRut() || rut != null;
 	}
 
+	/** Primer nombre y apellido paterno, para saludos y encabezados (ej. "Valentina Soto"). */
+	@Transient
+	public String getNombreCorto() {
+		String primerNombre = (nombres == null || nombres.isBlank()) ? "" : nombres.trim().split("\\s+")[0];
+		String apellido = apellidoPaterno == null ? "" : apellidoPaterno.trim();
+		return (primerNombre + " " + apellido).trim();
+	}
+
 	@Transient
 	public String getNombreCompleto() {
 		StringBuilder sb = new StringBuilder();

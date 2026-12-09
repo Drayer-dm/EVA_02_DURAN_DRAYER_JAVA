@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
+import cl.ipss.practicas.exception.RecursoNoEncontradoException;
 import cl.ipss.practicas.exception.ReglaNegocioException;
 import cl.ipss.practicas.model.entity.Empresa;
 import cl.ipss.practicas.model.enums.Operacion;
@@ -39,6 +40,12 @@ public class EmpresaService {
 	@Transactional(readOnly = true)
 	public List<Empresa> listar() {
 		return empresas.findAllByOrderByRazonSocialAsc();
+	}
+
+	/** Una empresa por su id; si no existe, responde "no encontrada". */
+	@Transactional(readOnly = true)
+	public Empresa obtener(Long id) {
+		return empresas.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("La empresa no existe."));
 	}
 
 	@Transactional

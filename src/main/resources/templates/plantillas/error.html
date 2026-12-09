@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!--/*
+  PLANTILLA: páginas de error. Con sesión iniciada usa la plantilla de la aplicación (barra y menú);
+  sin sesión usa la pública (algo sencillo, sin menú). Parámetros: titulo, contenido.
+  Las condiciones van en th:block: th:replace ignoraría un th:if en el mismo elemento.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="pagina(titulo, contenido)">
+  <th:block th:if="${#authorization.expression('isAuthenticated()')}">
+    <html th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'practicas', ${contenido})}"></html>
+  </th:block>
+  <th:block th:unless="${#authorization.expression('isAuthenticated()')}">
+    <html th:replace="~{plantillas/publica :: pagina(${titulo}, ${contenido})}"></html>
+  </th:block>
+</th:block>
+</body>
+</html>

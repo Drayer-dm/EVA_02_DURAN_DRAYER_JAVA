@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA DE ERROR 403. Texto fijo: nunca muestra el mensaje de la excepción.
+  La usan el manejador de errores (web/ManejadorErrores) y Spring Boot para los errores fuera de MVC.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/error :: pagina('Acceso denegado', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+  <section th:replace="~{organismos/pagina-error :: error('403', 'No tienes permiso para esto', 'Tu perfil no puede usar esta página. Si crees que es un error, consulta con tu profesor supervisor.')}"></section>
+</th:block>
+</body>
+</html>

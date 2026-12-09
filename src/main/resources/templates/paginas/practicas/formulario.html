@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA: crear o editar una práctica (la misma plantilla para las dos).
+  - Crear (GET /practicas/nueva): estudiantes y profesores.
+  - Editar (GET /practicas/{id}/editar): solo el profesor.
+  Modelo: titulo, seccionMenu, modoEdicion, accion, urlCancelar, esProfesor,
+  practicaForm y los combos (ver organismos/formulario-practica).
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/aplicacion :: pagina(${titulo}, ${seccionMenu}, ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+
+  <div class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo" th:text="${titulo}">Nueva práctica</h1>
+      <p class="encabezado__descripcion" th:text="${modoEdicion}
+          ? 'Corrige los datos de la práctica. Los cambios quedan en el historial.'
+          : (${esProfesor}
+              ? 'Registra la práctica de un estudiante. Los campos sin “(opcional)” son obligatorios.'
+              : 'Completa los datos de tu práctica profesional. Los campos sin “(opcional)” son obligatorios.')">Descripción</p>
+    </div>
+  </div>
+
+  <form th:replace="~{organismos/formulario-practica :: formulario(${accion}, ${modoEdicion}, ${esProfesor}, ${urlCancelar})}"></form>
+
+</th:block>
+</body>
+</html>

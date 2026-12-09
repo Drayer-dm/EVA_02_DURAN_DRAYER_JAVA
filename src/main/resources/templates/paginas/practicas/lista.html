@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA: lista de prácticas.
+  - Estudiante: solo las suyas ("Mis prácticas").
+  - Profesor: todas, con el nombre del estudiante en cada tarjeta.
+  El filtro por estado usa enlaces (?estado=...), funciona sin JavaScript.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'practicas', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+
+  <div class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo" th:text="${titulo}">Mis prácticas</h1>
+      <p class="encabezado__descripcion" th:text="${esProfesor}
+          ? 'Supervisa, corrige y da seguimiento a las prácticas de tus estudiantes.'
+          : 'Revisa el estado de tus prácticas o registra una nueva.'">Descripción</p>
+    </div>
+    <a class="boton boton--principal" th:href="@{/practicas/nueva}">
+      <svg th:replace="~{atomos/icono :: icono('nueva')}"></svg>
+      <span>Nueva práctica</span>
+    </a>
+  </div>
+
+  <nav th:replace="~{moleculas/filtro-estados :: filtro(${estados}, ${estadoActual}, ${contadores}, ${total})}"></nav>
+
+  <ul th:if="${!practicas.isEmpty()}" class="rejilla-practicas" aria-label="Prácticas">
+    <li th:each="p : ${practicas}">
+      <article th:replace="~{organismos/tarjeta-practica :: tarjeta(${p}, ${esProfesor})}"></article>
+    </li>
+  </ul>
+
+  <th:block th:if="${practicas.isEmpty()}">
+    <section th:replace="~{organismos/estado-vacio :: vacio(
+        ${estadoActual == null} ? 'Todavía no hay prácticas registradas' : 'No hay prácticas en este estado',
+        ${estadoActual == null} ? 'Cuando se registre una práctica aparecerá aquí con su estado, empresa y fechas.' : 'Prueba con otro filtro o vuelve a «Todas».',
+        ${estadoActual == null})}"></section>
+  </th:block>
+
+</th:block>
+</body>
+</html>

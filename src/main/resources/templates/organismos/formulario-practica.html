@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--/*
+  ORGANISMO: formulario de práctica (vidrio blur: aquí se escribe y se lee).
+  Es el mismo para crear y editar. Rejilla de 2 columnas en escritorio y 1 en celular.
+  Parámetros:
+    accion       ruta a la que se envía (ej. '/practicas' o '/practicas/5')
+    modoEdicion  true si edita: agrega la versión oculta (bloqueo optimista)
+    esProfesor   true para mostrar Estudiante, Estado y Observaciones (solo del profesor)
+    urlCancelar  ruta a la que lleva "Cancelar"
+  Datos del modelo que usa:
+    practicaForm (objeto del formulario), estudiantes y estados (solo el profesor),
+    empresas, gruposJefes (jefes agrupados por empresa), profesores,
+    conflicto + mensajeConflicto + practicaId (aviso de edición simultánea)
+  Los errores de regla de negocio salen como alerta arriba; los de cada campo, junto al campo.
+  Esconder campos aquí no es seguridad: el servicio ignora lo que un estudiante no puede enviar.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<form th:fragment="formulario(accion, modoEdicion, esProfesor, urlCancelar)" class="formulario-panel vidrio-blur"
+      th:action="@{${accion}}" th:object="${practicaForm}" method="post" aria-labelledby="titulo-formulario">
+
+  <h2 id="titulo-formulario" class="formulario-panel__titulo">Datos de la práctica</h2>
+
+  <!--/* th:replace se procesa antes que th:if: las condiciones van en th:block aparte */-->
+  <th:block th:if="${conflicto}">
+    <div th:replace="~{moleculas/alertas :: alertaEnlace('error', ${mensajeConflicto}, 'Recargar la práctica', @{/practicas/{id}/editar(id=${practicaId})})}"></div>
+  </th:block>
+  <th:block th:if="${#fields.hasGlobalErrors()}">
+    <th:block th:each="mensaje : ${#fields.globalErrors()}">
+      <div th:replace="~{moleculas/alertas :: alerta('error', ${mensaje})}"></div>
+    </th:block>
+  </th:block>
+
+  <input type="hidden" th:if="${modoEdicion}" th:field="*{version}">
+
+  <div class="formulario-panel__rejilla">
+    <th:block th:if="${esProfesor}">
+      <div th:replace="~{moleculas/campos :: seleccion('estudianteId', 'Estudiante', ${estudiantes}, true, null)}"></div>
+      <div th:replace="~{moleculas/campos :: seleccion('estado', 'Estado', ${estados}, true, null)}"></div>
+    </th:block>
+
+    <div class="campo-con-enlace">
+      <div th:replace="~{moleculas/campos :: seleccion('empresaId', 'Empresa', ${empresas}, true, null)}"></div>
+      <p class="campo__ayuda"><a th:href="@{/empresas/nueva}">¿No está la empresa? Regístrala</a></p>
+    </div>
+    <div th:replace="~{moleculas/campos :: seleccion-agrupada('jefeDirectoId', 'Jefe directo', ${gruposJefes}, true, 'Debe trabajar en la empresa elegida.')}"></div>
+
+    <div th:replace="~{moleculas/campos :: seleccion('profesorId', 'Profesor supervisor', ${profesores}, true, null)}"></div>
+    <div class="formulario-panel__vacio" aria-hidden="true"></div>
+
+    <div th:replace="~{moleculas/campos :: texto('fechaInicio', 'Fecha de inicio', 'date', true, null)}"></div>
+    <div th:replace="~{moleculas/campos :: texto('fechaTermino', 'Fecha de término', 'date', true, null)}"></div>
+
+    <div class="formulario-panel__ancho">
+      <div th:replace="~{moleculas/campos :: area('descripcionActividades', 'Descripción de actividades', true, 'Mínimo 10 caracteres')}"></div>
+    </div>
+
+    <div class="formulario-panel__ancho" th:if="${esProfesor}">
+      <div th:replace="~{moleculas/campos :: area('observaciones', 'Observaciones', false, null)}"></div>
+    </div>
+  </div>
+
+  <div class="acciones formulario-panel__acciones">
+    <button class="boton boton--principal" type="submit">
+      <svg th:replace="~{atomos/icono :: icono('exito')}"></svg>
+      <span th:text="${modoEdicion} ? 'Guardar cambios' : 'Registrar práctica'">Guardar</span>
+    </button>
+    <a class="boton boton--fantasma" th:href="@{${urlCancelar}}">Cancelar</a>
+  </div>
+</form>
+
+</body>
+</html>

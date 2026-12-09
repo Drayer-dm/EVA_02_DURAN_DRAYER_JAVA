@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA: detalle de una empresa, con sus jefes directos y el formulario para agregar uno.
+  La empresa del nuevo jefe sale de la URL (/empresas/{id}/jefes), no del formulario.
+  Modelo: empresa, jefes (lista de JefeDirecto), jefeForm.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'empresas', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+
+  <div class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo" th:text="${empresa.razonSocial}">Empresa</h1>
+      <p class="encabezado__descripcion" th:text="${empresa.rubro != null} ? ${empresa.rubro} : 'Rubro no informado'">Rubro</p>
+    </div>
+    <div class="acciones">
+      <a class="boton boton--fantasma" th:href="@{/empresas}">
+        <svg th:replace="~{atomos/icono :: icono('flecha-izquierda')}"></svg>
+        <span>Volver a empresas</span>
+      </a>
+    </div>
+  </div>
+
+  <section class="panel-datos vidrio-blur" aria-labelledby="titulo-datos">
+    <h2 id="titulo-datos" class="panel-datos__titulo">Datos de la empresa</h2>
+    <div class="panel-datos__rejilla">
+      <div th:replace="~{moleculas/campos :: dato('RUT', ${empresa.rut})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Dirección', ${empresa.direccion})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Comuna', ${empresa.comuna})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Teléfono', ${empresa.telefono})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Correo', ${empresa.email})}"></div>
+      <div th:replace="~{moleculas/campos :: dato-enlace('Sitio web', ${empresa.sitioWeb})}"></div>
+    </div>
+  </section>
+
+  <section class="panel-datos vidrio-blur" aria-labelledby="titulo-jefes">
+    <h2 id="titulo-jefes" class="panel-datos__titulo">Jefes directos</h2>
+
+    <p class="panel-datos__vacio" th:if="${jefes.isEmpty()}">Esta empresa todavía no tiene jefes directos registrados.</p>
+
+    <ul class="lista-personas" th:unless="${jefes.isEmpty()}" aria-labelledby="titulo-jefes">
+      <li class="tarjeta-persona" th:each="j : ${jefes}">
+        <div th:replace="~{moleculas/campos :: dato('Nombre', ${j.nombreCompleto})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Cargo', ${j.cargo})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Correo', ${j.email})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Teléfono', ${j.telefono})}"></div>
+      </li>
+    </ul>
+  </section>
+
+  <form class="formulario-panel vidrio-blur" th:action="@{/empresas/{id}/jefes(id=${empresa.id})}"
+        th:object="${jefeForm}" method="post" aria-labelledby="titulo-nuevo-jefe">
+    <h2 id="titulo-nuevo-jefe" class="formulario-panel__titulo">Agregar un jefe directo</h2>
+
+    <th:block th:if="${#fields.hasGlobalErrors()}">
+      <th:block th:each="mensaje : ${#fields.globalErrors()}">
+        <div th:replace="~{moleculas/alertas :: alerta('error', ${mensaje})}"></div>
+      </th:block>
+    </th:block>
+
+    <div class="formulario-panel__rejilla">
+      <div th:replace="~{moleculas/campos :: texto('nombres', 'Nombres', 'text', true, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('apellidoPaterno', 'Apellido paterno', 'text', true, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('apellidoMaterno', 'Apellido materno', 'text', false, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('cargo', 'Cargo', 'text', true, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('email', 'Correo electrónico', 'email', true, null)}"></div>
+      <div th:replace="~{moleculas/campos :: texto('telefono', 'Teléfono', 'tel', false, 'Ej.: +56 9 1234 5678')}"></div>
+      <div th:replace="~{moleculas/campos :: texto('rut', 'RUT', 'text', false, 'Ej.: 15234567-4')}"></div>
+    </div>
+
+    <div class="acciones formulario-panel__acciones">
+      <button class="boton boton--principal" type="submit">
+        <svg th:replace="~{atomos/icono :: icono('nueva')}"></svg>
+        <span>Agregar jefe directo</span>
+      </button>
+    </div>
+  </form>
+
+</th:block>
+</body>
+</html>

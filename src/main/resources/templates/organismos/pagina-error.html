@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--/*
+  ORGANISMO: contenido de una página de error (vidrio blur).
+  Parámetros: codigo (ej. '404'), titulo, texto (en lenguaje simple, sin detalles técnicos).
+  El botón vuelve a las prácticas si hay sesión; si no, al inicio de sesión.
+  Nunca muestra el mensaje de la excepción: los textos los fija cada página.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<section th:fragment="error(codigo, titulo, texto)" class="pagina-error vidrio-blur" aria-labelledby="titulo-error">
+  <p class="pagina-error__codigo" th:text="'Error ' + ${codigo}">Error 404</p>
+  <h1 id="titulo-error" class="pagina-error__titulo" th:text="${titulo}">Título</h1>
+  <p class="pagina-error__texto" th:text="${texto}">Explicación</p>
+  <div class="acciones">
+    <a sec:authorize="isAuthenticated()" class="boton boton--principal" th:href="@{/practicas}">
+      <svg th:replace="~{atomos/icono :: icono('flecha-izquierda')}"></svg>
+      <span sec:authorize="hasRole('PROFESOR')">Volver a Prácticas</span>
+      <span sec:authorize="hasRole('ESTUDIANTE')">Volver a Mis prácticas</span>
+    </a>
+    <a sec:authorize="!isAuthenticated()" class="boton boton--principal" th:href="@{/login}">
+      <svg th:replace="~{atomos/icono :: icono('flecha-derecha')}"></svg>
+      <span>Ir a iniciar sesión</span>
+    </a>
+  </div>
+</section>
+
+</body>
+</html>

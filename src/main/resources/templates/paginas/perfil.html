@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA: Mi perfil (solo estudiantes).
+  Datos personales de solo lectura + formulario para cambiar teléfono y dirección.
+  Modelo: perfil (el estudiante que inició sesión), misDatosForm.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'perfil', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+
+  <div class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Mi perfil</h1>
+      <p class="encabezado__descripcion">Tus datos en el sistema. Puedes actualizar tu teléfono y tu dirección.</p>
+    </div>
+  </div>
+
+  <section class="panel-datos vidrio-blur" aria-labelledby="titulo-datos">
+    <h2 id="titulo-datos" class="panel-datos__titulo">Mis datos</h2>
+    <div class="panel-datos__rejilla">
+      <div th:replace="~{moleculas/campos :: dato('Nombre completo', ${perfil.nombreCompleto})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('RUT', ${perfil.rut})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Correo', ${perfil.email})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Carrera', ${perfil.carrera.nombre})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Fecha de nacimiento', ${#temporals.format(perfil.fechaNacimiento, 'dd-MM-yyyy')})}"></div>
+      <div th:replace="~{moleculas/campos :: dato('Año de egreso', ${perfil.anioEgreso})}"></div>
+    </div>
+  </section>
+
+  <form class="formulario-panel vidrio-blur" th:action="@{/perfil}" th:object="${misDatosForm}" method="post"
+        aria-labelledby="titulo-contacto">
+    <h2 id="titulo-contacto" class="formulario-panel__titulo">Datos de contacto</h2>
+
+    <th:block th:if="${#fields.hasGlobalErrors()}">
+      <th:block th:each="mensaje : ${#fields.globalErrors()}">
+        <div th:replace="~{moleculas/alertas :: alerta('error', ${mensaje})}"></div>
+      </th:block>
+    </th:block>
+
+    <div class="formulario-panel__rejilla">
+      <div th:replace="~{moleculas/campos :: texto('telefono', 'Teléfono', 'tel', false, 'Ej.: +56 9 8765 4321')}"></div>
+      <div th:replace="~{moleculas/campos :: texto('direccion', 'Dirección', 'text', false, null)}"></div>
+    </div>
+
+    <div class="acciones formulario-panel__acciones">
+      <button class="boton boton--principal" type="submit">
+        <svg th:replace="~{atomos/icono :: icono('exito')}"></svg>
+        <span>Guardar mis datos</span>
+      </button>
+    </div>
+  </form>
+
+</th:block>
+</body>
+</html>

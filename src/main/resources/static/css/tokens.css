@@ -1,0 +1,104 @@
+/* =====================================================================
+   TOKENS DE DISEÑO
+   Todas las decisiones visuales en un solo lugar (Atomic Design: la base
+   de los átomos). Cambiar un valor aquí cambia toda la interfaz.
+
+   Estilo: glassmorphism cálido. Tres niveles de vidrio según cuánto texto
+   hay encima (la legibilidad manda sobre el efecto):
+     - clear   : casi transparente, solo para detalles decorativos
+     - frosted : contenedores (barra superior, menú lateral)
+     - blur    : donde se lee (tarjetas, formularios, login)
+   Contrastes comprobados contra fondo crema (WCAG AA: texto >= 4.5:1).
+   ===================================================================== */
+:root {
+  /* ---- Paleta ---- */
+  --color-fondo-claro: #f7f0e8;
+  --color-fondo-medio: #ecdfd0;
+  --color-acento: #e8620c;            /* naranja: foco y detalles (no texto) */
+  --color-acento-suave: #ffb27a;
+  --color-acento-texto: #a8460a;      /* naranja oscuro para enlaces: 5.4:1 */
+  --color-texto: #1f1a17;             /* ~16:1 */
+  --color-texto-secundario: #5b5048;  /* ~7:1 */
+  --color-texto-tenue: #74685f;       /* solo textos grandes o de apoyo: 4.6:1 */
+  --color-tinta: #1c1917;             /* botón principal (texto blanco 17:1) */
+  --color-tinta-hover: #34302c;
+  --color-blanco: #ffffff;
+  --color-peligro: #b42318;
+  --color-peligro-fondo: #fde8e6;
+  --color-exito: #17633a;
+  --color-exito-fondo: #e3f4ea;
+  --color-info-fondo: #fff1dc;
+  --color-info: #8a4b00;
+
+  /* Estados de la práctica: texto, fondo y punto (contraste >= 6:1) */
+  --estado-planificada-texto: #8a4b00;
+  --estado-planificada-fondo: #fff1dc;
+  --estado-planificada-punto: #e8890c;
+  --estado-en-curso-texto: #17633a;
+  --estado-en-curso-fondo: #e3f4ea;
+  --estado-en-curso-punto: #22a35a;
+  --estado-finalizada-texto: #3d3833;
+  --estado-finalizada-fondo: #ecebe9;
+  --estado-finalizada-punto: #6b625a;
+  --estado-cancelada-texto: #9b1c13;
+  --estado-cancelada-fondo: #fde8e6;
+  --estado-cancelada-punto: #d92d20;
+
+  /* ---- Vidrio: tres niveles ---- */
+  --vidrio-clear-fondo: rgba(255, 255, 255, 0.16);
+  --vidrio-clear-desenfoque: 6px;
+  --vidrio-frosted-fondo: rgba(255, 250, 244, 0.46);
+  --vidrio-frosted-desenfoque: 22px;
+  --vidrio-blur-fondo: rgba(255, 252, 249, 0.78);
+  --vidrio-blur-desenfoque: 34px;
+  --vidrio-saturacion: 150%;
+  --vidrio-borde: rgba(255, 255, 255, 0.65);
+  --vidrio-borde-inferior: rgba(120, 85, 55, 0.12);
+  /* Fondo sólido para navegadores sin desenfoque o usuarios que piden menos transparencia */
+  --vidrio-respaldo: #fbf7f2;
+
+  /* Textura granulada del "frosted" (ruido SVG en línea, sin archivos externos) */
+  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.18 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* ---- Sombras ---- */
+  --sombra-vidrio: 0 12px 40px rgba(78, 52, 30, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --sombra-flotante: 0 18px 60px rgba(78, 52, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --sombra-control: 0 1px 2px rgba(78, 52, 30, 0.08);
+
+  /* ---- Formas ---- */
+  --radio-panel: 28px;
+  --radio-tarjeta: 22px;
+  --radio-control: 16px;
+  --radio-pildora: 999px;
+
+  /* ---- Espaciado (escala de 4 px) ---- */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 20px;
+  --espacio-6: 24px;
+  --espacio-8: 32px;
+  --espacio-10: 40px;
+  --espacio-12: 48px;
+
+  /* ---- Tipografía (fuentes del sistema: sin descargas externas) ---- */
+  --fuente: "Inter", "Segoe UI", system-ui, -apple-system, "Ubuntu", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --texto-xs: 0.8125rem;   /* 13 px */
+  --texto-sm: 0.875rem;    /* 14 px */
+  --texto-base: 1rem;      /* 16 px */
+  --texto-lg: 1.125rem;    /* 18 px */
+  --texto-xl: 1.5rem;      /* 24 px */
+  --texto-2xl: 2rem;       /* 32 px */
+  --texto-3xl: 2.75rem;    /* 44 px */
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-fuerte: 650;
+
+  /* ---- Movimiento ---- */
+  --transicion: 160ms ease;
+
+  /* ---- Medidas de la disposición ---- */
+  --ancho-menu: 232px;
+  --ancho-contenido: 1180px;
+}

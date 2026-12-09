@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!--/*
+  ORGANISMO: barra superior (vidrio frosted).
+  Marca del sistema, saludo con el rol del usuario y botón para salir.
+  Salir es un formulario POST: Thymeleaf le agrega el token CSRF solo.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header th:fragment="barra" class="barra-superior vidrio-frosted" th:with="u=${#authentication.principal}">
+  <a class="barra-superior__marca" th:href="@{/practicas}">
+    <span class="barra-superior__logo"><svg th:replace="~{atomos/icono :: icono('escuela')}"></svg></span>
+    <span th:text="#{app.nombre}">Prácticas profesionales</span>
+  </a>
+
+  <div class="barra-superior__usuario">
+    <div class="barra-superior__saludo">
+      <span class="barra-superior__nombre" th:text="'Hola, ' + ${u.nombreCorto}">Hola, Valentina Soto</span>
+      <span><span class="chip" th:text="#{${'rol.' + u.rol.name()}}">Estudiante</span></span>
+    </div>
+    <span th:replace="~{atomos/etiquetas :: avatar(${u.iniciales})}"></span>
+    <form class="barra-superior__salir" th:action="@{/logout}" method="post">
+      <button class="boton boton--fantasma" type="submit">
+        <svg th:replace="~{atomos/icono :: icono('salir')}"></svg>
+        <span>Salir</span>
+      </button>
+    </form>
+  </div>
+</header>
+
+</body>
+</html>

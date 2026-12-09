@@ -28,11 +28,21 @@ public final class UsuarioAutenticado implements UserDetails, CredentialsContain
 	private final String username;
 	private final Rol rol;
 	private final String nombreCompleto;
+	private final String nombreCorto;
 	private final boolean activo;
 	private String passwordHash;
 
 	public UsuarioAutenticado(Long usuarioId, Long personaId, String username, String passwordHash, Rol rol,
 			String nombreCompleto, boolean activo) {
+		this(usuarioId, personaId, username, passwordHash, rol, nombreCompleto, nombreCompleto, activo);
+	}
+
+	/**
+	 * @param nombreCorto nombre para mostrar en la interfaz (primer nombre y apellido)
+	 */
+	public UsuarioAutenticado(Long usuarioId, Long personaId, String username, String passwordHash, Rol rol,
+			String nombreCompleto, String nombreCorto, boolean activo) {
+		this.nombreCorto = nombreCorto;
 		this.usuarioId = usuarioId;
 		this.personaId = personaId;
 		this.username = username;
@@ -56,6 +66,25 @@ public final class UsuarioAutenticado implements UserDetails, CredentialsContain
 
 	public String getNombreCompleto() {
 		return nombreCompleto;
+	}
+
+	/** Nombre para saludos y encabezados (ej. "Valentina Soto"). */
+	public String getNombreCorto() {
+		return nombreCorto;
+	}
+
+	/** Iniciales para el avatar (ej. "VS"); máximo dos letras. */
+	public String getIniciales() {
+		if (nombreCorto == null || nombreCorto.isBlank()) {
+			return "?";
+		}
+		StringBuilder iniciales = new StringBuilder();
+		for (String parte : nombreCorto.trim().split("\\s+")) {
+			if (iniciales.length() < 2 && !parte.isEmpty()) {
+				iniciales.appendCodePoint(Character.toUpperCase(parte.codePointAt(0)));
+			}
+		}
+		return iniciales.toString();
 	}
 
 	public boolean esProfesor() {

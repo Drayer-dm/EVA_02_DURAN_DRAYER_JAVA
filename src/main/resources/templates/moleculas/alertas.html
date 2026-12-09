@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!--/*
+  MOLÉCULAS: mensajes al usuario (ícono + texto).
+  - alerta(tipo, mensaje): tipo = 'exito' | 'error' | 'info'
+  - alertaEnlace(tipo, mensaje, textoEnlace, url): igual que alerta, con un enlace al final
+    (por ejemplo "Recargar la práctica")
+  - flash: muestra los mensajes que deja un controlador tras redirigir
+    (RedirectAttributes.addFlashAttribute("mensajeExito" / "mensajeError", ...))
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="alerta(tipo, mensaje)" class="alerta" th:classappend="'alerta--' + ${tipo}"
+     th:attr="role=${tipo == 'error'} ? 'alert' : 'status'">
+  <svg th:replace="~{atomos/icono :: icono(${tipo == 'exito'} ? 'exito' : 'info')}"></svg>
+  <p th:text="${mensaje}">Mensaje</p>
+</div>
+
+<div th:fragment="alertaEnlace(tipo, mensaje, textoEnlace, url)" class="alerta" th:classappend="'alerta--' + ${tipo}"
+     th:attr="role=${tipo == 'error'} ? 'alert' : 'status'">
+  <svg th:replace="~{atomos/icono :: icono(${tipo == 'exito'} ? 'exito' : 'info')}"></svg>
+  <p><span th:text="${mensaje}">Mensaje</span> <a th:href="${url}" th:text="${textoEnlace}">Enlace</a></p>
+</div>
+
+<!--/* th:replace se procesa antes que th:if: por eso la condición va en un th:block aparte */-->
+<div th:fragment="flash" th:if="${mensajeExito != null or mensajeError != null}" class="acciones">
+  <th:block th:if="${mensajeExito != null}">
+    <div th:replace="~{moleculas/alertas :: alerta('exito', ${mensajeExito})}"></div>
+  </th:block>
+  <th:block th:if="${mensajeError != null}">
+    <div th:replace="~{moleculas/alertas :: alerta('error', ${mensajeError})}"></div>
+  </th:block>
+</div>
+
+</body>
+</html>

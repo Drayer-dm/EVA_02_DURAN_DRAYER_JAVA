@@ -9,6 +9,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.format.annotation.DateTimeFormat.ISO;
+
 /**
  * Datos del formulario de práctica. Para un estudiante, estudianteId y estado se ignoran:
  * el servicio fuerza el suyo y PLANIFICADA. La versión sirve para el bloqueo optimista al editar.
@@ -28,9 +31,11 @@ public class PracticaForm implements ConRangoFechas {
 	private Long profesorId;
 
 	@NotNull(message = "La fecha de inicio es obligatoria")
+	@DateTimeFormat(iso = ISO.DATE) // formato de <input type="date"> (aaaa-mm-dd)
 	private LocalDate fechaInicio;
 
 	@NotNull(message = "La fecha de término es obligatoria")
+	@DateTimeFormat(iso = ISO.DATE)
 	private LocalDate fechaTermino;
 
 	@NotBlank(message = "La descripción de actividades es obligatoria")

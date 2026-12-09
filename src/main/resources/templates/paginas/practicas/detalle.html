@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA: detalle de una práctica.
+  - Todos los perfiles que pueden ver la práctica: datos de la práctica, estudiante, empresa,
+    jefe directo, profesor supervisor y auditoría (quién la registró y la modificó).
+  - Solo el profesor: botones Editar y Eliminar e "Historial de cambios" (bitácora de MongoDB).
+  Modelo: practica, semanas, esProfesor, historialDisponible + historial (solo profesor).
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'practicas', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+
+  <div class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo" th:text="${practica.empresa.razonSocial}">Empresa</h1>
+      <p class="encabezado__descripcion detalle-resumen">
+        <span th:replace="~{atomos/etiquetas :: estado(${practica.estado})}"></span>
+        <span class="detalle-resumen__fechas">
+          <svg th:replace="~{atomos/icono :: icono('calendario')}"></svg>
+          <span th:text="${#temporals.format(practica.fechaInicio, 'dd-MM-yyyy')} + ' al ' + ${#temporals.format(practica.fechaTermino, 'dd-MM-yyyy')}">03-08-2026 al 27-11-2026</span>
+        </span>
+      </p>
+    </div>
+    <div class="acciones">
+      <a class="boton boton--fantasma" th:href="@{/practicas}">
+        <svg th:replace="~{atomos/icono :: icono('flecha-izquierda')}"></svg>
+        <span>Volver a prácticas</span>
+      </a>
+      <th:block th:if="${esProfesor}">
+        <a class="boton boton--principal" th:href="@{/practicas/{id}/editar(id=${practica.id})}">
+          <svg th:replace="~{atomos/icono :: icono('editar')}"></svg>
+          <span>Editar</span><span class="solo-lector" th:text="${' la práctica en ' + practica.empresa.razonSocial}"></span>
+        </a>
+        <a class="boton boton--peligro" th:href="@{/practicas/{id}/eliminar(id=${practica.id})}">
+          <svg th:replace="~{atomos/icono :: icono('eliminar')}"></svg>
+          <span>Eliminar</span><span class="solo-lector" th:text="${' la práctica en ' + practica.empresa.razonSocial}"></span>
+        </a>
+      </th:block>
+    </div>
+  </div>
+
+  <div class="rejilla-detalle">
+
+    <section class="panel-datos panel-datos--ancho vidrio-blur" aria-labelledby="titulo-practica">
+      <h2 id="titulo-practica" class="panel-datos__titulo">Práctica</h2>
+      <div class="panel-datos__rejilla">
+        <div th:replace="~{moleculas/campos :: dato('Inicio', ${#temporals.format(practica.fechaInicio, 'dd-MM-yyyy')})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Término', ${#temporals.format(practica.fechaTermino, 'dd-MM-yyyy')})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Duración', ${semanas == 1} ? '1 semana' : ${semanas + ' semanas'})}"></div>
+        <div class="panel-datos__ancho">
+          <div th:replace="~{moleculas/campos :: dato('Descripción de actividades', ${practica.descripcionActividades})}"></div>
+        </div>
+        <div class="panel-datos__ancho">
+          <div th:replace="~{moleculas/campos :: dato('Observaciones', ${practica.observaciones})}"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-datos vidrio-blur" aria-labelledby="titulo-estudiante">
+      <h2 id="titulo-estudiante" class="panel-datos__titulo">Estudiante</h2>
+      <div class="panel-datos__rejilla">
+        <div th:replace="~{moleculas/campos :: dato('Nombre', ${practica.estudiante.nombreCompleto})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Carrera', ${practica.estudiante.carrera.nombre})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Correo', ${practica.estudiante.email})}"></div>
+      </div>
+    </section>
+
+    <section class="panel-datos vidrio-blur" aria-labelledby="titulo-empresa">
+      <h2 id="titulo-empresa" class="panel-datos__titulo">Empresa</h2>
+      <div class="panel-datos__rejilla">
+        <div th:replace="~{moleculas/campos :: dato('Razón social', ${practica.empresa.razonSocial})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Rubro', ${practica.empresa.rubro})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Dirección', ${practica.empresa.direccion})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Comuna', ${practica.empresa.comuna})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Teléfono', ${practica.empresa.telefono})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Correo', ${practica.empresa.email})}"></div>
+        <div th:replace="~{moleculas/campos :: dato-enlace('Sitio web', ${practica.empresa.sitioWeb})}"></div>
+      </div>
+    </section>
+
+    <section class="panel-datos vidrio-blur" aria-labelledby="titulo-jefe">
+      <h2 id="titulo-jefe" class="panel-datos__titulo">Jefe directo</h2>
+      <div class="panel-datos__rejilla">
+        <div th:replace="~{moleculas/campos :: dato('Nombre', ${practica.jefeDirecto.nombreCompleto})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Cargo', ${practica.jefeDirecto.cargo})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Correo', ${practica.jefeDirecto.email})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Teléfono', ${practica.jefeDirecto.telefono})}"></div>
+      </div>
+    </section>
+
+    <section class="panel-datos vidrio-blur" aria-labelledby="titulo-profesor">
+      <h2 id="titulo-profesor" class="panel-datos__titulo">Profesor supervisor</h2>
+      <div class="panel-datos__rejilla">
+        <div th:replace="~{moleculas/campos :: dato('Nombre', ${practica.profesor.nombreCompleto})}"></div>
+        <div th:replace="~{moleculas/campos :: dato('Correo', ${practica.profesor.email})}"></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="nota-auditoria">
+    Registrada por <strong th:text="${practica.creadoPor}">sistema</strong>
+    el <span th:text="${#temporals.format(practica.creadoEn, 'dd-MM-yyyy HH:mm')}">01-01-2026 09:00</span>
+    · Última modificación por <strong th:text="${practica.modificadoPor}">sistema</strong>
+    el <span th:text="${#temporals.format(practica.modificadoEn, 'dd-MM-yyyy HH:mm')}">01-01-2026 09:00</span>
+  </p>
+
+  <th:block th:if="${esProfesor}">
+    <section th:replace="~{organismos/linea-tiempo-historial :: historial(${historialDisponible}, ${historial})}"></section>
+  </th:block>
+
+</th:block>
+</body>
+</html>

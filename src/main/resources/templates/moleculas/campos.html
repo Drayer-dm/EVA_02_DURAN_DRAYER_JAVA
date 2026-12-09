@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--/*
+  MOLÉCULAS: campos de formulario y datos de solo lectura.
+  Los campos se usan DENTRO de un <form th:object="${...}">: la etiqueta
+  siempre es visible (no se reemplaza por el placeholder) y el error del
+  campo aparece debajo, enlazado con aria-describedby.
+
+    texto(campo, etiqueta, tipo, obligatorio, ayuda)   tipo: 'text' | 'email' | 'tel' | 'date' | 'url'
+    area(campo, etiqueta, obligatorio, ayuda)          textarea
+    seleccion(campo, etiqueta, opciones, obligatorio, ayuda)
+        opciones: lista de objetos con "valor" y "etiqueta"
+    seleccion-agrupada(campo, etiqueta, grupos, obligatorio, ayuda)
+        select con <optgroup> y sin JavaScript. grupos: lista de objetos con
+        "etiqueta" y "opciones" (cada opción con "valor" y "etiqueta")
+    dato(etiqueta, valor)                              texto de solo lectura
+    dato-enlace(etiqueta, url)                         enlace externo de solo lectura (solo http/https)
+  Pasar null en "ayuda" si no hay texto de ayuda.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="texto(campo, etiqueta, tipo, obligatorio, ayuda)" class="campo">
+  <label class="campo__etiqueta" th:for="${campo}">
+    <span th:text="${etiqueta}">Etiqueta</span>
+    <span class="campo__opcional" th:unless="${obligatorio}">(opcional)</span>
+  </label>
+  <input class="entrada" th:type="${tipo}" th:field="*{__${campo}__}" th:required="${obligatorio}"
+         th:attr="aria-invalid=${#fields.hasErrors(campo)} ? 'true' : null,
+                  aria-describedby=${#fields.hasErrors(campo)} ? ${campo + '-error'} : (${ayuda != null} ? ${campo + '-ayuda'} : null)">
+  <p class="campo__ayuda" th:if="${ayuda != null}" th:id="${campo + '-ayuda'}" th:text="${ayuda}">Ayuda</p>
+  <p class="campo__error" th:if="${#fields.hasErrors(campo)}" th:id="${campo + '-error'}">
+    <svg th:replace="~{atomos/icono :: icono('info')}"></svg>
+    <span th:errors="*{__${campo}__}">Error</span>
+  </p>
+</div>
+
+<div th:fragment="area(campo, etiqueta, obligatorio, ayuda)" class="campo">
+  <label class="campo__etiqueta" th:for="${campo}">
+    <span th:text="${etiqueta}">Etiqueta</span>
+    <span class="campo__opcional" th:unless="${obligatorio}">(opcional)</span>
+  </label>
+  <textarea class="entrada" th:field="*{__${campo}__}" th:required="${obligatorio}"
+            th:attr="aria-invalid=${#fields.hasErrors(campo)} ? 'true' : null,
+                     aria-describedby=${#fields.hasErrors(campo)} ? ${campo + '-error'} : (${ayuda != null} ? ${campo + '-ayuda'} : null)"></textarea>
+  <p class="campo__ayuda" th:if="${ayuda != null}" th:id="${campo + '-ayuda'}" th:text="${ayuda}">Ayuda</p>
+  <p class="campo__error" th:if="${#fields.hasErrors(campo)}" th:id="${campo + '-error'}">
+    <svg th:replace="~{atomos/icono :: icono('info')}"></svg>
+    <span th:errors="*{__${campo}__}">Error</span>
+  </p>
+</div>
+
+<div th:fragment="seleccion(campo, etiqueta, opciones, obligatorio, ayuda)" class="campo">
+  <label class="campo__etiqueta" th:for="${campo}">
+    <span th:text="${etiqueta}">Etiqueta</span>
+    <span class="campo__opcional" th:unless="${obligatorio}">(opcional)</span>
+  </label>
+  <select class="entrada" th:field="*{__${campo}__}" th:required="${obligatorio}"
+          th:attr="aria-invalid=${#fields.hasErrors(campo)} ? 'true' : null,
+                   aria-describedby=${#fields.hasErrors(campo)} ? ${campo + '-error'} : (${ayuda != null} ? ${campo + '-ayuda'} : null)">
+    <option value="">Seleccione…</option>
+    <option th:each="o : ${opciones}" th:value="${o.valor}" th:text="${o.etiqueta}">Opción</option>
+  </select>
+  <p class="campo__ayuda" th:if="${ayuda != null}" th:id="${campo + '-ayuda'}" th:text="${ayuda}">Ayuda</p>
+  <p class="campo__error" th:if="${#fields.hasErrors(campo)}" th:id="${campo + '-error'}">
+    <svg th:replace="~{atomos/icono :: icono('info')}"></svg>
+    <span th:errors="*{__${campo}__}">Error</span>
+  </p>
+</div>
+
+<div th:fragment="seleccion-agrupada(campo, etiqueta, grupos, obligatorio, ayuda)" class="campo">
+  <label class="campo__etiqueta" th:for="${campo}">
+    <span th:text="${etiqueta}">Etiqueta</span>
+    <span class="campo__opcional" th:unless="${obligatorio}">(opcional)</span>
+  </label>
+  <select class="entrada" th:field="*{__${campo}__}" th:required="${obligatorio}"
+          th:attr="aria-invalid=${#fields.hasErrors(campo)} ? 'true' : null,
+                   aria-describedby=${#fields.hasErrors(campo)} ? ${campo + '-error'} : (${ayuda != null} ? ${campo + '-ayuda'} : null)">
+    <option value="">Seleccione…</option>
+    <optgroup th:each="g : ${grupos}" th:label="${g.etiqueta}">
+      <option th:each="o : ${g.opciones}" th:value="${o.valor}" th:text="${o.etiqueta}">Opción</option>
+    </optgroup>
+  </select>
+  <p class="campo__ayuda" th:if="${ayuda != null}" th:id="${campo + '-ayuda'}" th:text="${ayuda}">Ayuda</p>
+  <p class="campo__error" th:if="${#fields.hasErrors(campo)}" th:id="${campo + '-error'}">
+    <svg th:replace="~{atomos/icono :: icono('info')}"></svg>
+    <span th:errors="*{__${campo}__}">Error</span>
+  </p>
+</div>
+
+<div th:fragment="dato(etiqueta, valor)" class="dato">
+  <span class="dato__etiqueta" th:text="${etiqueta}">Etiqueta</span>
+  <span class="dato__valor" th:text="${valor != null and !#strings.isEmpty(valor) ? valor : '—'}">Valor</span>
+</div>
+
+<!--/* Solo se enlaza si empieza con http:// o https:// (nunca javascript:); si no, se muestra como texto.
+     rel="noopener noreferrer" + target="_blank": la página externa no controla esta pestaña. */-->
+<div th:fragment="dato-enlace(etiqueta, url)" class="dato">
+  <span class="dato__etiqueta" th:text="${etiqueta}">Etiqueta</span>
+  <th:block th:if="${url != null and (#strings.startsWith(url, 'http://') or #strings.startsWith(url, 'https://'))}">
+    <a class="dato__valor dato__enlace" th:href="${url}" target="_blank" rel="noopener noreferrer">
+      <span th:text="${url}">https://ejemplo.cl</span><span class="solo-lector"> (se abre en una pestaña nueva)</span>
+    </a>
+  </th:block>
+  <th:block th:unless="${url != null and (#strings.startsWith(url, 'http://') or #strings.startsWith(url, 'https://'))}">
+    <span class="dato__valor" th:text="${url != null and !#strings.isEmpty(url) ? url : '—'}">—</span>
+  </th:block>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA DE ERROR 404. Texto fijo: nunca muestra el mensaje de la excepción.
+  La usan el manejador de errores (web/ManejadorErrores) y Spring Boot para los errores fuera de MVC.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/error :: pagina('Página no encontrada', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+  <section th:replace="~{organismos/pagina-error :: error('404', 'No encontramos lo que buscas', 'La página no existe o ya no está disponible. Revisa el enlace o vuelve a la lista para seguir desde ahí.')}"></section>
+</th:block>
+</body>
+</html>

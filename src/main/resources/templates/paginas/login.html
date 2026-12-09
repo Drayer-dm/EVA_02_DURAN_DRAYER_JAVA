@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--/*
+  PÁGINA: inicio de sesión.
+  El error siempre es genérico ("usuario o contraseña incorrectos"): no dice
+  si el usuario existe o está desactivado.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillas/publica :: pagina('Iniciar sesión', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+
+  <section class="panel-login vidrio-blur" aria-labelledby="titulo-login">
+    <div class="panel-login__cabecera">
+      <span>Colegio Técnico Profesional</span>
+      <span class="chip">Registro de prácticas</span>
+    </div>
+
+    <h1 id="titulo-login" class="panel-login__titulo">Iniciar sesión</h1>
+
+    <!--/* th:replace se procesa antes que th:if: la condición va en un th:block aparte */-->
+    <th:block th:if="${param.error}">
+      <div th:replace="~{moleculas/alertas :: alerta('error', 'Usuario o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.')}"></div>
+    </th:block>
+    <th:block th:if="${param.logout}">
+      <div th:replace="~{moleculas/alertas :: alerta('exito', 'Cerraste sesión correctamente.')}"></div>
+    </th:block>
+
+    <form class="panel-login__formulario" th:action="@{/login}" method="post">
+      <div class="campo">
+        <label class="campo__etiqueta" for="username">Usuario</label>
+        <div class="campo-icono">
+          <span class="campo-icono__circulo"><svg th:replace="~{atomos/icono :: icono('perfil')}"></svg></span>
+          <input class="entrada" id="username" name="username" type="text" autocomplete="username"
+                 autocapitalize="none" spellcheck="false" placeholder="nombre.apellido" required autofocus>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label class="campo__etiqueta" for="password">Contraseña</label>
+        <div class="campo-icono">
+          <span class="campo-icono__circulo"><svg th:replace="~{atomos/icono :: icono('candado')}"></svg></span>
+          <input class="entrada" id="password" name="password" type="password"
+                 autocomplete="current-password" required>
+        </div>
+      </div>
+
+      <button class="boton boton--principal boton--bloque" type="submit">
+        Ingresar
+        <span class="boton__circulo"><svg th:replace="~{atomos/icono :: icono('flecha-derecha')}"></svg></span>
+      </button>
+    </form>
+
+    <p class="panel-login__pie">
+      Tu usuario es la parte de tu correo institucional antes de la @.
+      Si olvidaste tu contraseña, pídesela a tu profesor supervisor.
+    </p>
+  </section>
+
+  <aside class="tarjeta-oscura" aria-labelledby="titulo-info">
+    <h2 id="titulo-info" class="tarjeta-oscura__titulo">Tus prácticas, en un solo lugar</h2>
+    <p class="tarjeta-oscura__subtitulo">Registra tu práctica profesional y síguela junto a tu profesor supervisor.</p>
+    <ul class="tarjeta-oscura__lista">
+      <li>
+        <svg th:replace="~{atomos/icono :: icono('perfil')}"></svg>
+        <span><strong>Estudiantes:</strong> registran sus prácticas y consultan cómo van.</span>
+      </li>
+      <li>
+        <svg th:replace="~{atomos/icono :: icono('supervisor')}"></svg>
+        <span><strong>Profesores:</strong> supervisan todas las prácticas, las corrigen y eliminan las obsoletas.</span>
+      </li>
+      <li>
+        <svg th:replace="~{atomos/icono :: icono('candado')}"></svg>
+        <span><strong>Seguro:</strong> cada perfil ve solo lo que le corresponde.</span>
+      </li>
+    </ul>
+  </aside>
+
+</th:block>
+</body>
+</html>
