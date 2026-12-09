@@ -1,0 +1,51 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+application-local.properties
+application-local.yml
+
+# Maven
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+.mvn/wrapper/maven-wrapper.jar
+HELP.md
+
+# Eclipse / Spring Tools
+.metadata/
+.settings/
+.project
+.classpath
+.factorypath
+.springBeans
+.sts4-cache/
+.apt_generated
+bin/
+
+# IntelliJ / VS Code / NetBeans
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+/nbproject/private/
+/nbbuild/
+/nbdist/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Angular / Node (por si se agrega front)
+node_modules/
+dist/
+.angular/
+
+# Sistema y logs
+*.log
+.DS_Store
+Thumbs.db

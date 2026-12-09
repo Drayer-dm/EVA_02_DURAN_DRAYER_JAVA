@@ -1,0 +1,14 @@
+# Finales de línea fijos aunque el repositorio se clone en Windows.
+# Los scripts que corren dentro de los contenedores (Linux) y el wrapper
+# de Maven deben tener LF; los .cmd de Windows, CRLF.
+/mvnw         text eol=lf
+*.cmd         text eol=crlf
+*.sh          text eol=lf
+*.sql         text eol=lf
+*.js          text eol=lf
+*.yaml        text eol=lf
+*.yml         text eol=lf
+*.java        text eol=lf
+*.properties  text eol=lf
+*.html        text eol=lf
+*.css         text eol=lf
