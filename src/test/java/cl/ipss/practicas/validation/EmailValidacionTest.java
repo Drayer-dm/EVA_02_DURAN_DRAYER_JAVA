@@ -13,7 +13,7 @@ import jakarta.validation.Validator;
 
 /**
  * El correo debe cumplir lo mismo que el CHECK de la BD (un punto después de
- * la @). Así el error se muestra en el formulario y no llega a MySQL.
+ * la @). Así el error se muestra en el formulario y no llega a PostgreSQL.
  */
 class EmailValidacionTest {
 

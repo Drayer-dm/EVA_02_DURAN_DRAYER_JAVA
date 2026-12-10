@@ -2,13 +2,16 @@ package cl.ipss.practicas.web;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
 import cl.ipss.practicas.model.entity.Empresa;
+import cl.ipss.practicas.model.entity.JefeDirecto;
 import cl.ipss.practicas.model.enums.EstadoPractica;
 import cl.ipss.practicas.service.EmpresaService;
 import cl.ipss.practicas.service.EstudianteService;
@@ -54,12 +57,16 @@ public class OpcionesPractica {
 
 	/** Jefes directos agrupados por empresa; las empresas sin jefes no aparecen. */
 	public List<GrupoOpciones> jefesPorEmpresa() {
+		// Una sola consulta trae todos los jefes con su empresa; se agrupan aquí (sin N+1)
+		Map<Long, List<Opcion>> porEmpresa = new HashMap<>();
+		for (JefeDirecto j : jefes.listarTodosConEmpresa()) {
+			porEmpresa.computeIfAbsent(j.getEmpresa().getId(), id -> new ArrayList<>())
+					.add(new Opcion(j.getId().toString(), j.getNombreCompleto() + " · " + j.getCargo()));
+		}
 		List<GrupoOpciones> grupos = new ArrayList<>();
 		for (Empresa empresa : empresas.listar()) {
-			List<Opcion> opciones = jefes.listarPorEmpresa(empresa.getId()).stream()
-					.map(j -> new Opcion(j.getId().toString(), j.getNombreCompleto() + " · " + j.getCargo()))
-					.toList();
-			if (!opciones.isEmpty()) {
+			List<Opcion> opciones = porEmpresa.get(empresa.getId());
+			if (opciones != null && !opciones.isEmpty()) {
 				grupos.add(new GrupoOpciones(empresa.getRazonSocial(), opciones));
 			}
 		}

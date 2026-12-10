@@ -17,7 +17,8 @@ Aplicación web para gestionar el registro y seguimiento de prácticas profesion
 
 - **Backend:** Java 21, Spring Boot 4.2.0, Spring Security (BCrypt, CSRF, CSP), Spring Data JPA, Hibernate + Hibernate Envers, Spring Data MongoDB, Bean Validation.
 - **Frontend:** Thymeleaf (`thymeleaf-extras-springsecurity6`) con estructura Atomic Design y CSS sin dependencias externas.
-- **Bases de datos:** MySQL 8.4 (datos relacionales e historial Envers en `practica_aud`) y MongoDB 8.0 (bitácora de cambios en `bitacora_cambios`).
+- **Bases de datos:** PostgreSQL 17 (datos relacionales e historial Envers en `practica_aud`; en producción, Supabase) y MongoDB 8.0 (bitácora de cambios en `bitacora_cambios`; en producción, MongoDB Atlas).
+- **Producción:** Render (Docker) + Supabase + MongoDB Atlas. Guía en [database/README.md](database/README.md#producción-supabase--mongodb-atlas--render).
 - **Infraestructura local:** Docker y Docker Compose (`compose.yaml`).
 
 ---
@@ -43,18 +44,17 @@ cp .env.example .env
 Si quieres que la aplicación cree los usuarios de demostración en el primer arranque, habilita en `.env`:
 
 - `APP_USUARIOS_DEMO_HABILITADO=true`
-- `APP_DEMO_CLAVE_ESTUDIANTE` (mínimo 12 caracteres)
-- `APP_DEMO_CLAVE_PROFESOR` (mínimo 12 caracteres y distinta de la clave de estudiante)
+- `APP_DEMO_SECRETO`: mínimo 32 caracteres (`openssl rand -hex 32`). De él se deriva una clave **distinta para cada usuario**.
 
 > Las cuentas de demostración solo se crean cuando la tabla `usuario` está vacía.
 
-### 2. Levantar las bases de datos (MySQL y MongoDB)
+### 2. Levantar las bases de datos (PostgreSQL y MongoDB)
 
 ```bash
 docker compose up -d --wait
 ```
 
-En el primer arranque (volumen vacío) se ejecutan automáticamente los scripts de `database/mysql/` y `database/mongodb/`, creando tanto las bases de desarrollo (`practicas_db` y `practicas_auditoria`) como las bases separadas de pruebas (`practicas_db_test` y `practicas_auditoria_test`).
+En el primer arranque (volumen vacío) se ejecutan automáticamente los scripts de `database/postgres/` y `database/mongodb/`, creando tanto las bases de desarrollo (`practicas_db` y `practicas_auditoria`) como las bases separadas de pruebas (`practicas_db_test` y `practicas_auditoria_test`).
 
 Si necesitas reiniciar las bases de datos desde cero (por ejemplo, tras modificar algún script de `database/`):
 
@@ -82,15 +82,17 @@ Luego abre en tu navegador: `http://localhost:8080`
 
 ## Usuarios de demostración
 
-Cuando `APP_USUARIOS_DEMO_HABILITADO=true`, el sistema crea automáticamente las siguientes cuentas de acceso al iniciar por primera vez (las contraseñas se leen desde `.env`, nunca se guardan en el código):
+Cuando `APP_USUARIOS_DEMO_HABILITADO=true`, el sistema crea automáticamente estas cuentas al iniciar por primera vez. Ninguna clave se guarda en el código: la de cada usuario se deriva de `APP_DEMO_SECRETO` con HMAC-SHA256, así que conocer una no sirve para entrar con otra cuenta.
 
-| Usuario (`username`) | Rol | Variable de contraseña en `.env` |
-|---|---|---|
-| `valentina.soto` | Estudiante | `APP_DEMO_CLAVE_ESTUDIANTE` |
-| `matias.fuentes` | Estudiante | `APP_DEMO_CLAVE_ESTUDIANTE` |
-| `camila.reyes` | Estudiante | `APP_DEMO_CLAVE_ESTUDIANTE` |
-| `patricia.morales` | Profesor (`Docente`) | `APP_DEMO_CLAVE_PROFESOR` |
-| `rodrigo.contreras` | Profesor (`Docente`) | `APP_DEMO_CLAVE_PROFESOR` |
+| Usuario (`username`) | Rol |
+|---|---|
+| `valentina.soto` | Estudiante |
+| `matias.fuentes` | Estudiante |
+| `camila.reyes` | Estudiante |
+| `patricia.morales` | Profesor (`Docente`) |
+| `rodrigo.contreras` | Profesor (`Docente`) |
+
+Para ver la clave de cada usuario en tu terminal: `scripts/claves-demo.sh` (lee el secreto del `.env`; para producción: `APP_DEMO_SECRETO=... scripts/claves-demo.sh`). El login bloquea temporalmente un usuario o una IP tras varios intentos fallidos.
 
 > En el formulario de inicio de sesión se ingresa únicamente el `username` (la parte anterior a la `@` del correo).
 
@@ -100,11 +102,13 @@ Cuando `APP_USUARIOS_DEMO_HABILITADO=true`, el sistema crea automáticamente las
 
 ```text
 .
-├─ compose.yaml                     # Servicios MySQL 8.4 y MongoDB 8.0 (solo 127.0.0.1)
+├─ compose.yaml                     # Servicios PostgreSQL 17 y MongoDB 8.0 (solo 127.0.0.1)
+├─ Dockerfile / render.yaml         # Imagen y despliegue en Render
 ├─ .env.example                     # Plantilla de variables de entorno
 ├─ database/
 │  ├─ README.md                     # Diagrama ER y decisiones de diseño de BD
-│  ├─ mysql/                        # Esquema, datos de prueba, BD de test y permisos mínimos
+│  ├─ postgres/                     # Esquema, datos de prueba, BD de test y permisos mínimos
+│  ├─ supabase/                     # Rol y permisos para producción
 │  └─ mongodb/                      # Colección bitacora_cambios ($jsonSchema) y rol solo-insertar
 └─ src/
    ├─ main/java/cl/ipss/practicas/
@@ -116,7 +120,7 @@ Cuando `APP_USUARIOS_DEMO_HABILITADO=true`, el sistema crea automáticamente las
    │  ├─ validation/                # Validadores propios (@Rut, @FechasPracticaValidas)
    │  └─ web/                       # Controladores MVC, DTOs de vista y manejador de errores
    └─ main/resources/
-      ├─ application.properties     # Conexiones MySQL (SSL, HikariCP) y MongoDB, sesión e idioma
+      ├─ application.properties     # Conexiones PostgreSQL (HikariCP) y MongoDB, sesión e idioma
       ├─ messages.properties        # Textos de interfaz y errores de conversión en español
       ├─ static/css/                # Hojas de estilo por niveles (Atomic Design)
       └─ templates/                 # Plantillas Thymeleaf (átomos, moléculas, organismos, páginas, errores)

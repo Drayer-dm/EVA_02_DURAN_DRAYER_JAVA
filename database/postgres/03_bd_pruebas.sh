@@ -1,6 +1,6 @@
 #!/bin/bash
 # =====================================================================
-#  Base de datos de PRUEBAS: <MYSQL_DATABASE>_test (p. ej. practicas_db_test)
+#  Base de datos de PRUEBAS: <POSTGRES_DB>_test (p. ej. practicas_db_test)
 # ---------------------------------------------------------------------
 #  Copia exacta del esquema y de los datos de prueba de la base principal.
 #  Las pruebas automáticas (mvn test) trabajan aquí, así pueden confirmar
@@ -11,8 +11,12 @@
 #  y solo la primera vez, cuando el volumen de datos está vacío.
 # =====================================================================
 
-db_pruebas="${MYSQL_DATABASE}_test"
+db_pruebas="${POSTGRES_DB}_test"
+psql_admin=(psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --no-password --no-psqlrc)
 
-docker_process_sql --database=mysql <<<"CREATE DATABASE IF NOT EXISTS \`${db_pruebas}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
-docker_process_sql --database="${db_pruebas}" < /docker-entrypoint-initdb.d/01_esquema.sql
-docker_process_sql --database="${db_pruebas}" < /docker-entrypoint-initdb.d/02_datos_prueba.sql
+"${psql_admin[@]}" --dbname "$POSTGRES_DB" --set=base="$db_pruebas" <<'EOSQL'
+CREATE DATABASE :"base" ENCODING 'UTF8' TEMPLATE template0;
+EOSQL
+
+"${psql_admin[@]}" --dbname "$db_pruebas" -f /docker-entrypoint-initdb.d/01_esquema.sql
+"${psql_admin[@]}" --dbname "$db_pruebas" -f /docker-entrypoint-initdb.d/02_datos_prueba.sql

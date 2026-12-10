@@ -1,0 +1,17 @@
+# Nada de esto entra en la imagen de Docker
+.git
+.env
+.env.*
+.claude
+target
+database
+*.md
+*.webp
+*.png
+*.jpg
+.idea
+.vscode
+.settings
+.project
+.classpath
+node_modules

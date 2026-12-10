@@ -1,6 +1,7 @@
 package cl.ipss.practicas.web;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -61,9 +62,11 @@ public class EmpresaController {
 
 	@GetMapping
 	public String listar(Model modelo) {
+		// Una sola consulta con group by para contar los jefes de todas las empresas
+		Map<Long, Long> jefesPorEmpresa = jefes.contarPorEmpresa();
 		List<EmpresaResumen> resumenes = empresas.listar().stream()
 				.map(e -> new EmpresaResumen(e.getId(), e.getRazonSocial(), e.getRubro(), e.getComuna(),
-						e.getTelefono(), jefes.listarPorEmpresa(e.getId()).size()))
+						e.getTelefono(), jefesPorEmpresa.getOrDefault(e.getId(), 0L).intValue()))
 				.toList();
 		modelo.addAttribute("titulo", "Empresas");
 		modelo.addAttribute("empresas", resumenes);

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.postgresql.util.PSQLException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.NestedExceptionUtils;
@@ -15,14 +16,16 @@ import org.springframework.dao.DataIntegrityViolationException;
 import cl.ipss.practicas.exception.ReglaNegocioException;
 
 /**
- * Convierte los errores de integridad de MySQL en mensajes para el usuario.
- * Identifica la restricción por su nombre exacto, que extrae del mensaje de
- * MySQL con patrones anclados (no con una búsqueda de texto libre: un valor
- * escrito por el usuario podría contener el nombre de otra restricción).
+ * Convierte los errores de integridad de PostgreSQL en mensajes para el usuario.
+ * Identifica la restricción por su nombre exacto: primero lo toma del campo
+ * "constraint" que informa el servidor (PSQLException) y, como respaldo, lo
+ * extrae del mensaje con un patrón anclado (no con una búsqueda de texto libre:
+ * un valor escrito por el usuario podría contener el nombre de otra restricción).
  *
- * <p>Nunca se muestra ni se registra el texto técnico original, porque el error
- * de clave duplicada incluye el valor (RUT, correo) que chocó. Al log solo van
- * el SQLState y el nombre de la restricción.</p>
+ * <p>Nunca se muestra ni se registra el texto técnico original, porque el
+ * DETAIL del error de clave duplicada incluye el valor (RUT, correo) que chocó.
+ * Al log solo van el SQLState (23505 unique, 23514 check, 23503 foreign key) y
+ * el nombre de la restricción.</p>
  */
 final class TraductorErroresBd {
 
@@ -32,12 +35,12 @@ final class TraductorErroresBd {
 	private static final String MENSAJE_PERSONA_DUPLICADA = "Ya existe una persona registrada con esos datos";
 	private static final String MENSAJE_TELEFONO = "El teléfono debe tener entre 8 y 16 dígitos (puede llevar + y un espacio entre dígitos).";
 
-	/** Duplicado: "Duplicate entry '...' for key 'tabla.restriccion'" (el mensaje termina con la clave). */
-	private static final Pattern DUPLICADO = Pattern.compile("for key '(?:[a-z0-9_$]+\\.)?([a-z0-9_$]+)'\\s*$");
-	/** CHECK: "Check constraint 'nombre' is violated." (al inicio del mensaje). */
-	private static final Pattern CHECK = Pattern.compile("^check constraint '([a-z0-9_$]+)' is violated");
-	/** Clave foránea: "... (`bd`.`tabla`, CONSTRAINT `nombre` FOREIGN KEY ..." (no incluye valores). */
-	private static final Pattern FORANEA = Pattern.compile("constraint `([a-z0-9_$]+)` foreign key");
+	/**
+	 * Respaldo: 'duplicate key value violates unique constraint "x"', 'new row for relation "t" violates
+	 * check constraint "x"' o '... violates foreign key constraint "x" on table ...'.
+	 */
+	private static final Pattern RESTRICCION = Pattern
+			.compile("violates (?:unique|check|foreign key) constraint \"([a-z0-9_$]+)\"");
 
 	/** Búsqueda por nombre exacto de la restricción. */
 	private static final Map<String, String> MENSAJES = new HashMap<>();
@@ -70,25 +73,40 @@ final class TraductorErroresBd {
 	}
 
 	static ReglaNegocioException traducir(DataIntegrityViolationException e) {
-		Throwable causa = NestedExceptionUtils.getMostSpecificCause(e);
-		String restriccion = extraerRestriccion(causa.getMessage());
-		// Solo SQLState y nombre de la restricción: el mensaje de MySQL trae el valor duplicado
+		PSQLException pg = buscarPsql(e);
+		String restriccion = extraerRestriccion(pg, NestedExceptionUtils.getMostSpecificCause(e).getMessage());
+		// Solo SQLState y nombre de la restricción: el DETAIL de PostgreSQL trae el valor duplicado
 		log.warn("Violación de integridad en la BD (SQLState={}, restricción={})", sqlState(e),
 				restriccion == null ? "desconocida" : restriccion);
 		String mensaje = restriccion == null ? null : MENSAJES.get(restriccion);
 		return new ReglaNegocioException(mensaje != null ? mensaje : MENSAJE_GENERICO, e);
 	}
 
-	/** Devuelve el nombre de la restricción que nombra el mensaje de MySQL, o null si no se reconoce. */
+	/** Nombre de la restricción: el que informa el servidor o, si falta, el del mensaje; null si no se reconoce. */
+	private static String extraerRestriccion(PSQLException pg, String mensaje) {
+		if (pg != null && pg.getServerErrorMessage() != null) {
+			String nombre = pg.getServerErrorMessage().getConstraint();
+			if (nombre != null && !nombre.isBlank()) {
+				return nombre.toLowerCase(Locale.ROOT);
+			}
+		}
+		return extraerRestriccion(mensaje);
+	}
+
+	/** Respaldo: devuelve el nombre de la restricción que nombra el mensaje de PostgreSQL, o null si no se reconoce. */
 	static String extraerRestriccion(String mensaje) {
 		if (mensaje == null) {
 			return null;
 		}
-		String texto = mensaje.toLowerCase(Locale.ROOT).trim();
-		for (Pattern patron : new Pattern[] { CHECK, DUPLICADO, FORANEA }) {
-			Matcher m = patron.matcher(texto);
-			if (m.find()) {
-				return m.group(1);
+		Matcher m = RESTRICCION.matcher(mensaje.toLowerCase(Locale.ROOT));
+		return m.find() ? m.group(1) : null;
+	}
+
+	/** Recorre la cadena de causas hasta el PSQLException, o null si no hay. */
+	private static PSQLException buscarPsql(Throwable e) {
+		for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+			if (t instanceof PSQLException pg) {
+				return pg;
 			}
 		}
 		return null;

@@ -1,42 +1,45 @@
 # =====================================================================
 #  Bases de datos del proyecto (solo desarrollo local)
-#    - MySQL 8.4  : datos principales (relacional)
-#    - MongoDB 8  : bitácora de cambios (no relacional)
+#    - PostgreSQL 17 : datos principales (relacional), igual que Supabase
+#    - MongoDB 8     : bitácora de cambios (no relacional)
 #  Las credenciales se leen del archivo .env (no se sube a git).
 #  Arranque:  docker compose up -d     Estado:  docker compose ps
 # =====================================================================
 name: practicas
 
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: practicas-mysql
+  postgres:
+    image: postgres:17
+    container_name: practicas-postgres
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD en .env}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-practicas_db}
-      MYSQL_USER: ${MYSQL_USER:?Define MYSQL_USER en .env}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
-      # root solo puede entrar desde dentro del contenedor (docker exec)
-      MYSQL_ROOT_HOST: localhost
+      # Administrador (solo para crear el esquema; la app NO lo usa)
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Define DB_ADMIN_PASSWORD en .env}
+      POSTGRES_DB: ${DB_NAME:-practicas_db}
+      # Usuario de la aplicación con permisos mínimos (lo crean los scripts)
+      DB_USER: ${DB_USER:?Define DB_USER en .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      # Claves cifradas con SCRAM-SHA-256 (no MD5)
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
     command:
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_0900_ai_ci
-      # Fechas en UTC (igual que MongoDB): sin horas ambiguas por el cambio
-      # de horario de Chile. La app convierte a hora local al mostrar.
-      - --default-time-zone=+00:00
+      # Fechas en UTC (igual que MongoDB y Supabase); la app convierte a hora de Chile
+      - postgres
+      - -c
+      - timezone=UTC
+      - -c
+      - log_connections=on
     ports:
       # Solo accesible desde este equipo, no desde la red
-      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./database/mysql:/docker-entrypoint-initdb.d:ro
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/postgres:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${DB_NAME:-practicas_db}"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
+      start_period: 20s
 
   mongodb:
     image: mongo:8.0
@@ -61,5 +64,5 @@ services:
       start_period: 20s
 
 volumes:
-  mysql_data:
+  postgres_data:
   mongo_data:

@@ -9,7 +9,7 @@
 --  contraseñas tomadas de variables de entorno (nunca en el código).
 -- =====================================================================
 
-SET NAMES utf8mb4;
+SET search_path TO practicas;
 
 -- ---------------------------------------------------------------------
 -- Carreras (especialidades técnico-profesionales)
@@ -79,3 +79,12 @@ INSERT INTO practica (id, estudiante_id, empresa_id, jefe_directo_id, profesor_i
     (3, 3, 3, 8, 5, '2027-01-04', '2027-04-30',
         'Diagnóstico de fallas, mantención preventiva de vehículos livianos y registro de órdenes de trabajo.',
         'PLANIFICADA', 'Pendiente firma del convenio con la empresa.', 'sistema', 'sistema');
+
+-- ---------------------------------------------------------------------
+-- Las filas se insertaron con id explícito: se adelanta cada secuencia de
+-- IDENTITY al máximo actual para que los próximos INSERT no choquen.
+-- ---------------------------------------------------------------------
+SELECT setval(pg_get_serial_sequence('practicas.carrera', 'id'),  (SELECT max(id) FROM carrera));
+SELECT setval(pg_get_serial_sequence('practicas.empresa', 'id'),  (SELECT max(id) FROM empresa));
+SELECT setval(pg_get_serial_sequence('practicas.persona', 'id'),  (SELECT max(id) FROM persona));
+SELECT setval(pg_get_serial_sequence('practicas.practica', 'id'), (SELECT max(id) FROM practica));

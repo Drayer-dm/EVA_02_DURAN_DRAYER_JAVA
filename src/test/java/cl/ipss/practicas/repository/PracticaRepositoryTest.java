@@ -28,7 +28,7 @@ import cl.ipss.practicas.model.enums.EstadoPractica;
 import jakarta.persistence.EntityManager;
 
 /**
- * Pruebas contra la MySQL real (datos de 02_datos_prueba.sql). Cada prueba
+ * Pruebas contra el PostgreSQL real (datos de 02_datos_prueba.sql). Cada prueba
  * corre dentro de una transacción que se deshace al terminar (comportamiento
  * por defecto de @DataJpaTest).
  */

@@ -130,9 +130,24 @@ class PerfilYEmpresasVistasTest {
 	void detalleDeEmpresaMuestraSusJefesYUnEnlaceExternoSeguro() throws Exception {
 		String pagina = html(mvc.perform(get("/empresas/1")).andExpect(status().isOk()));
 		contiene(pagina, "Soluciones Digitales Andes SpA", "Andrés Felipe Salinas Rojas", "Líder de Desarrollo",
-				"andres.salinas@andes.example.com", "Agregar un jefe directo",
+				"Agregar un jefe directo",
 				"href=\"https://andes.example.com\"", "target=\"_blank\"", "rel=\"noopener noreferrer\"");
 		noContiene(pagina, "Carolina Paz Vidal"); // jefe de otra empresa
+	}
+
+	@Test
+	@ComoEstudiante(personaId = 1)
+	void estudianteNoVeElContactoDeLosJefesEnElDetalleDeEmpresa() throws Exception {
+		String pagina = html(mvc.perform(get("/empresas/1")).andExpect(status().isOk()));
+		contiene(pagina, "Andrés Felipe Salinas Rojas", "Líder de Desarrollo");
+		noContiene(pagina, "andres.salinas@andes.example.com");
+	}
+
+	@Test
+	@ComoProfesor(personaId = 4)
+	void profesorVeElContactoDeLosJefesEnElDetalleDeEmpresa() throws Exception {
+		String pagina = html(mvc.perform(get("/empresas/1")).andExpect(status().isOk()));
+		contiene(pagina, "Andrés Felipe Salinas Rojas", "andres.salinas@andes.example.com");
 	}
 
 	@Test

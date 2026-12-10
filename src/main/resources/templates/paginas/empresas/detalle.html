@@ -4,7 +4,7 @@
   La empresa del nuevo jefe sale de la URL (/empresas/{id}/jefes), no del formulario.
   Modelo: empresa, jefes (lista de JefeDirecto), jefeForm.
 */-->
-<html xmlns:th="http://www.thymeleaf.org"
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{plantillas/aplicacion :: pagina(${titulo}, 'empresas', ~{::contenido})}">
 <body>
 <th:block th:fragment="contenido">
@@ -43,8 +43,11 @@
       <li class="tarjeta-persona" th:each="j : ${jefes}">
         <div th:replace="~{moleculas/campos :: dato('Nombre', ${j.nombreCompleto})}"></div>
         <div th:replace="~{moleculas/campos :: dato('Cargo', ${j.cargo})}"></div>
-        <div th:replace="~{moleculas/campos :: dato('Correo', ${j.email})}"></div>
-        <div th:replace="~{moleculas/campos :: dato('Teléfono', ${j.telefono})}"></div>
+        <!--/* El contacto del jefe solo lo ve el profesor; el estudiante lo ve en el detalle de su propia práctica */-->
+        <th:block sec:authorize="hasRole('PROFESOR')">
+          <div th:replace="~{moleculas/campos :: dato('Correo', ${j.email})}"></div>
+          <div th:replace="~{moleculas/campos :: dato('Teléfono', ${j.telefono})}"></div>
+        </th:block>
       </li>
     </ul>
   </section>

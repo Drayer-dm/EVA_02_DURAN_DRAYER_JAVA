@@ -1,0 +1,43 @@
+# =====================================================================
+#  Render Blueprint: despliega la app desde este repositorio con Docker.
+# ---------------------------------------------------------------------
+#  En el panel de Render: New > Blueprint > elegir este repositorio.
+#  Las variables con "sync: false" son secretas: Render las pide en el
+#  panel al crear el servicio y nunca quedan en el repositorio.
+#  Guía completa: database/README.md, sección "Producción".
+# =====================================================================
+services:
+  - type: web
+    name: practicas-profesionales
+    runtime: docker
+    plan: free
+    region: virginia           # cerca de Supabase (us-east-1)
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /css/tokens.css   # archivo estático: responde 200 sin crear sesión
+    autoDeploy: true
+    envVars:
+      # --- PostgreSQL en Supabase (pooler en modo sesión, con SSL) ---
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_POOL_MAX         # el pooler gratuito de Supabase admite pocas conexiones
+        value: "5"
+      - key: DB_POOL_MIN
+        value: "1"
+      # --- MongoDB Atlas (bitácora de cambios) ---
+      - key: MONGO_URI
+        sync: false
+      # --- Usuarios de demostración (se crean solo con la tabla vacía) ---
+      - key: APP_USUARIOS_DEMO_HABILITADO
+        value: "true"
+      # Secreto (>= 32 caracteres) del que se deriva la clave de CADA usuario.
+      # Generarlo con: openssl rand -hex 32   ·   Ver claves: scripts/claves-demo.sh
+      - key: APP_DEMO_SECRETO
+        sync: false
+      # --- Cookie de sesión solo por HTTPS (Render siempre usa HTTPS) ---
+      - key: APP_COOKIE_SECURE
+        value: "true"

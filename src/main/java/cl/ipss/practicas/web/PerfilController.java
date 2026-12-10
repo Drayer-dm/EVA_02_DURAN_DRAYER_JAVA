@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import cl.ipss.practicas.exception.ConflictoEdicionException;
+import cl.ipss.practicas.exception.ReglaNegocioException;
 import cl.ipss.practicas.model.entity.Estudiante;
 import cl.ipss.practicas.service.EstudianteService;
 import cl.ipss.practicas.service.dto.MisDatosForm;
@@ -54,6 +55,9 @@ public class PerfilController {
 				return "redirect:/perfil";
 			} catch (ConflictoEdicionException e) {
 				resultado.reject("conflicto", e.getMessage());
+			} catch (ReglaNegocioException e) {
+				// Mensaje escrito para el usuario: se muestra como alerta del formulario
+				resultado.reject("regla.negocio", e.getMessage());
 			}
 		}
 		return mostrar(modelo, estudiantes.miPerfil());

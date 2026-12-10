@@ -177,7 +177,8 @@ public class PracticaController {
 			} catch (ConflictoEdicionException e) {
 				modelo.addAttribute("conflicto", true);
 				modelo.addAttribute("mensajeConflicto", e.getMessage());
-			} catch (ReglaNegocioException e) {
+			} catch (ReglaNegocioException | RecursoNoEncontradoException e) {
+				// Por ejemplo, empresa o jefe borrados mientras se editaba
 				resultado.reject("regla.negocio", e.getMessage());
 			}
 		}

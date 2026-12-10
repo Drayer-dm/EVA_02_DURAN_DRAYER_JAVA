@@ -12,15 +12,15 @@ import cl.ipss.practicas.model.document.BitacoraCambio;
 import cl.ipss.practicas.repository.mongo.BitacoraCambioRepository;
 
 /**
- * Guarda en MongoDB la bitácora de cada cambio confirmado en MySQL.
+ * Guarda en MongoDB la bitácora de cada cambio confirmado en PostgreSQL.
  *
  * <p>Decisión: se escribe solo DESPUÉS del commit (AFTER_COMMIT). Así, si
- * MySQL hace rollback no quedan registros huérfanos en Mongo, que no
+ * PostgreSQL hace rollback no quedan registros huérfanos en Mongo, que no
  * participa de esa transacción. El costo es que si Mongo falla tras el
  * commit se pierde esa línea de la bitácora; por eso el error solo se
  * registra en el log y NO se propaga: no se le debe fallar al usuario una
  * operación ya confirmada. El historial autoritativo de las prácticas es
- * Envers (practica_aud), que sí es transaccional con MySQL.</p>
+ * Envers (practica_aud), que sí es transaccional con PostgreSQL.</p>
  */
 @Component
 public class BitacoraListener {

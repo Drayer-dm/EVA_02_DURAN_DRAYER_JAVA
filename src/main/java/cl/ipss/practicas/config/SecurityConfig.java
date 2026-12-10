@@ -1,5 +1,7 @@
 package cl.ipss.practicas.config;
 
+import java.time.Clock;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -8,6 +10,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
 /**
@@ -29,10 +32,20 @@ public class SecurityConfig {
 			+ "form-action 'self'; "
 			+ "frame-ancestors 'none'";
 
+	/** Permissions-Policy: funciones del navegador que la app no necesita. */
+	static final String POLITICA_PERMISOS = "camera=(), microphone=(), geolocation=(), payment=()";
+
+	/** Reloj del sistema como bean, para poder fijarlo en las pruebas del limitador de login. */
+	@Bean
+	Clock reloj() {
+		return Clock.systemUTC();
+	}
 
 	@Bean
-	SecurityFilterChain filtroSeguridad(HttpSecurity http) {
+	SecurityFilterChain filtroSeguridad(HttpSecurity http, IntentosLogin intentosLogin) {
 		http
+				// Límite de intentos: corta el POST /login bloqueado antes de gastar bcrypt
+				.addFilterBefore(new FiltroBloqueoLogin(intentosLogin), UsernamePasswordAuthenticationFilter.class)
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/login", "/css/**", "/js/**", "/img/**", "/error").permitAll()
 						.anyRequest().authenticated())
@@ -52,7 +65,9 @@ public class SecurityConfig {
 						// CSP: solo recursos propios. Sin scripts ni estilos en línea, así un
 						// texto malicioso guardado en la BD no puede ejecutar código (XSS).
 						// data: en imágenes solo para los íconos y la textura del CSS.
-						.contentSecurityPolicy(csp -> csp.policyDirectives(POLITICA_CSP)));
+						.contentSecurityPolicy(csp -> csp.policyDirectives(POLITICA_CSP))
+						// La app no usa cámara, micrófono, ubicación ni pagos: se niegan al navegador
+						.permissionsPolicyHeader(permisos -> permisos.policy(POLITICA_PERMISOS)));
 		return http.build();
 	}
 

@@ -2,6 +2,7 @@ package cl.ipss.practicas.service;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,20 @@ public class JefeDirectoService {
 	@Transactional(readOnly = true)
 	public List<JefeDirecto> listarPorEmpresa(Long empresaId) {
 		return jefes.findByEmpresaIdOrderByApellidoPaternoAscNombresAsc(empresaId);
+	}
+
+	/** Todos los jefes con su empresa cargada (una sola consulta), para armar combos. */
+	@Transactional(readOnly = true)
+	public List<JefeDirecto> listarTodosConEmpresa() {
+		return jefes.findAllConEmpresa();
+	}
+
+	/** Cantidad de jefes por id de empresa (una sola consulta); sin entrada = cero jefes. */
+	@Transactional(readOnly = true)
+	public Map<Long, Long> contarPorEmpresa() {
+		Map<Long, Long> conteos = new HashMap<>();
+		jefes.contarPorEmpresa().forEach(c -> conteos.put(c.empresaId(), c.cantidad()));
+		return conteos;
 	}
 
 	@Transactional

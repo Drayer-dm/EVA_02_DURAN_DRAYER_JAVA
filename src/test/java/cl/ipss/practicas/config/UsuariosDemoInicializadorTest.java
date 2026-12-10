@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -12,8 +13,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.UUID;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,11 +31,13 @@ import cl.ipss.practicas.repository.ProfesorRepository;
 import cl.ipss.practicas.repository.UsuarioRepository;
 
 /**
- * Usuarios de demostración: una clave por rol, solo en el primer arranque y solo si está habilitado.
- * Las claves se generan al azar: no hay claves literales en el código.
+ * Usuarios de demostración: una clave distinta por usuario, derivada de un secreto con HMAC-SHA256,
+ * solo en el primer arranque y solo si está habilitado. El secreto de las pruebas es solo de prueba.
  */
 @ExtendWith(MockitoExtension.class)
 class UsuariosDemoInicializadorTest {
+
+	private static final String SECRETO = "s".repeat(40);
 
 	@Mock
 	private UsuarioRepository usuarios;
@@ -47,17 +48,8 @@ class UsuariosDemoInicializadorTest {
 	@Mock
 	private PasswordEncoder codificador;
 
-	private String claveEstudiante;
-	private String claveProfesor;
-
-	@BeforeEach
-	void claves() {
-		claveEstudiante = "E-" + UUID.randomUUID();
-		claveProfesor = "P-" + UUID.randomUUID();
-	}
-
-	private UsuariosDemoInicializador inicializador(String claveE, String claveP) {
-		return new UsuariosDemoInicializador(usuarios, estudiantes, profesores, codificador, claveE, claveP);
+	private UsuariosDemoInicializador inicializador(String secreto) {
+		return new UsuariosDemoInicializador(usuarios, estudiantes, profesores, codificador, secreto);
 	}
 
 	private static Estudiante estudiante(String email) {
@@ -73,6 +65,12 @@ class UsuariosDemoInicializadorTest {
 	}
 
 	@Test
+	void vectorDeControlCoincideConElScript() {
+		// El mismo valor que calcula scripts/claves-demo.sh con openssl
+		assertEquals("3e0c1fe4fc3235afb37b", UsuariosDemoInicializador.claveDe("x".repeat(40), "valentina.soto"));
+	}
+
+	@Test
 	void deshabilitadoNoRegistraElComponente() {
 		ApplicationContextRunner runner = new ApplicationContextRunner()
 				.withBean(UsuarioRepository.class, () -> usuarios)
@@ -84,87 +82,81 @@ class UsuariosDemoInicializadorTest {
 		runner.run(ctx -> assertFalse(ctx.containsBean("usuariosDemoInicializador")));
 		runner.withPropertyValues("app.usuarios-demo.habilitado=false")
 				.run(ctx -> assertFalse(ctx.containsBean("usuariosDemoInicializador")));
-		runner.withPropertyValues("app.usuarios-demo.habilitado=true",
-				"app.usuarios-demo.clave-estudiante=" + claveEstudiante,
-				"app.usuarios-demo.clave-profesor=" + claveProfesor)
+		runner.withPropertyValues("app.usuarios-demo.habilitado=true", "app.usuarios-demo.secreto=" + SECRETO)
 				.run(ctx -> assertTrue(ctx.containsBean("usuariosDemoInicializador")));
 		verifyNoInteractions(usuarios, estudiantes, profesores, codificador);
 	}
 
 	@Test
-	void conLaTablaVaciaCreaUsuariosConUnHashPorRol() {
+	void conLaTablaVaciaCreaUsuariosConUnaClaveDistintaCadaUno() {
 		when(usuarios.count()).thenReturn(0L);
 		when(estudiantes.findAll()).thenReturn(List.of(estudiante("ana.perez@alumnos.example.com"),
 				estudiante("luis.rojas@alumnos.example.com")));
 		when(profesores.findAll()).thenReturn(List.of(profesor("marta.diaz@colegio.example.com")));
-		when(codificador.encode(claveEstudiante)).thenReturn("hash-estudiante");
-		when(codificador.encode(claveProfesor)).thenReturn("hash-profesor");
+		when(codificador.encode(anyString())).thenAnswer(i -> "hash:" + i.getArgument(0));
 
-		inicializador(claveEstudiante, claveProfesor).run(null);
+		inicializador(SECRETO).run(null);
 
 		ArgumentCaptor<Usuario> guardados = ArgumentCaptor.forClass(Usuario.class);
 		verify(usuarios, times(3)).save(guardados.capture());
 		List<Usuario> lista = guardados.getAllValues();
 		assertEquals(List.of("ana.perez", "luis.rojas", "marta.diaz"),
 				lista.stream().map(Usuario::getUsername).toList());
-		lista.stream().filter(u -> u.getRol() == Rol.ESTUDIANTE)
-				.forEach(u -> assertEquals("hash-estudiante", u.getPasswordHash()));
-		lista.stream().filter(u -> u.getRol() == Rol.PROFESOR)
-				.forEach(u -> assertEquals("hash-profesor", u.getPasswordHash()));
-		assertNotEquals(lista.get(0).getPasswordHash(), lista.get(2).getPasswordHash());
-		// Cada clave se codifica una sola vez
-		verify(codificador, times(1)).encode(claveEstudiante);
-		verify(codificador, times(1)).encode(claveProfesor);
+		assertEquals(List.of(Rol.ESTUDIANTE, Rol.ESTUDIANTE, Rol.PROFESOR), lista.stream().map(Usuario::getRol).toList());
+		for (Usuario u : lista) {
+			assertEquals("hash:" + UsuariosDemoInicializador.claveDe(SECRETO, u.getUsername()), u.getPasswordHash());
+		}
+		// Dos estudiantes no comparten clave
+		assertNotEquals(lista.get(0).getPasswordHash(), lista.get(1).getPasswordHash());
 	}
 
 	@Test
 	void conLaTablaNoVaciaNoCreaNada() {
 		when(usuarios.count()).thenReturn(1L);
 
-		inicializador(claveEstudiante, claveProfesor).run(null);
+		inicializador(SECRETO).run(null);
 
 		verify(usuarios, never()).save(any());
 		verifyNoInteractions(estudiantes, profesores, codificador);
 	}
 
 	@Test
-	void unaClaveCortaNoCreaNada() {
-		inicializador("corta", claveProfesor).run(null);
-		inicializador(claveEstudiante, "11 caracter").run(null);
+	void unSecretoCortoOVacioNoCreaNada() {
+		inicializador("s".repeat(31)).run(null);
+		inicializador("").run(null);
+		inicializador("   ").run(null);
+		inicializador(null).run(null);
 
 		verify(usuarios, never()).save(any());
 		verifyNoInteractions(estudiantes, profesores, codificador);
 	}
 
 	@Test
-	void unaClaveVaciaNoCreaNada() {
-		inicializador("", claveProfesor).run(null);
-		inicializador(claveEstudiante, "   ").run(null);
-		inicializador(null, claveProfesor).run(null);
-
-		verify(usuarios, never()).save(any());
-		verifyNoInteractions(estudiantes, profesores, codificador);
-	}
-
-	@Test
-	void clavesIgualesEntreRolesNoCreanNada() {
-		inicializador(claveEstudiante, claveEstudiante).run(null);
-
-		verify(usuarios, never()).save(any());
-		verifyNoInteractions(estudiantes, profesores, codificador);
-	}
-
-	@Test
-	void noEscribeLasClavesEnElLog() {
+	void noEscribeElSecretoNiLasClavesEnElLog() {
 		var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory
 				.getLogger(UsuariosDemoInicializador.class);
 		var anexo = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
 		anexo.start();
 		logger.addAppender(anexo);
 		try {
-			inicializador(claveEstudiante, claveEstudiante).run(null);
+			String corto = "secreto-corto-" + "c".repeat(5);
+			inicializador(corto).run(null);
 			assertFalse(anexo.list.isEmpty());
-			anexo.list.forEach(ev -> assertFalse(ev.getFormattedMessage().contains(claveEstudiante)));
+			anexo.list.forEach(ev -> assertFalse(ev.getFormattedMessage().contains(corto)));
+
+			// Con secreto válido también: ni el secreto ni ninguna clave aparecen
+			anexo.list.clear();
+			when(usuarios.count()).thenReturn(0L);
+			when(estudiantes.findAll()).thenReturn(List.of(estudiante("ana.perez@alumnos.example.com")));
+			when(profesores.findAll()).thenReturn(List.of());
+			when(codificador.encode(anyString())).thenReturn("hash");
+			inicializador(SECRETO).run(null);
+			String clave = UsuariosDemoInicializador.claveDe(SECRETO, "ana.perez");
+			assertFalse(anexo.list.isEmpty());
+			anexo.list.forEach(ev -> {
+				assertFalse(ev.getFormattedMessage().contains(SECRETO));
+				assertFalse(ev.getFormattedMessage().contains(clave));
+			});
 		} finally {
 			logger.detachAppender(anexo);
 		}
